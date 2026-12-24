@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import EdgeGlow from '../ui/EdgeGlow.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+import Heading from '../ui/Heading.astro';
+import LogoMark from '../ui/LogoMark.astro';
+import Ruler from '../ui/Ruler.astro';
+
+/**
+ * Home hero: headline and tagline over a field of rising embers, with the flame mark burning
+ * beside them. A hero photo, when there is one, sits behind everything under a slate shade, with
+ * the site's photo scale along its left and bottom edges.
+ */
+interface Props {
+  title: string;
+  tagline?: string;
+  image?: string;
+  imageAlt?: string;
+}
+
+const { title, tagline, image, imageAlt = '' } = Astro.props;
+---
+
+<section class="relative isolate overflow-clip">
+  {image && (
+    <>
+      <Image
+        src={image}
+        alt={imageAlt}
+        inferSize
+        loading="eager"
+        fetchpriority="high"
+        class="absolute inset-0 -z-10 size-full object-cover"
+      />
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 bg-linear-to-r from-background from-35% to-background/50"
+      />
+      <Ruler orientation="vertical" class="absolute inset-y-0 left-0 max-sm:hidden" />
+      <Ruler orientation="horizontal" class="absolute inset-x-0 bottom-0" />
+    </>
+  )}
+  <EdgeGlow at="right" />
+  <canvas
+    data-ember-field
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 size-full"
+  ></canvas>
+  <Container class="grid min-h-[calc(100svh-4rem)] content-center items-center gap-10 py-14 lg:grid-cols-[1.7fr_1fr] lg:py-20">
+    <div class="order-2 flex flex-col gap-7 lg:order-1">
+      <Eyebrow>Fire and arson investigation training</Eyebrow>
+      <Heading level={1} size="poster" reveal="load" class="max-w-[14ch]">
+        {title}
+      </Heading>
+      {tagline && (
+        <p
+          data-reveal
+          class="max-w-xl font-body text-lg leading-relaxed text-foreground/85 sm:text-xl"
+        >
+          {tagline}
+        </p>
+      )}
+      <div data-reveal class="flex flex-wrap items-center gap-4">
+        <Button href="#courses" magnetic>
+          See the courses
+        </Button>
+        <Button href="/contact" variant="ghost">
+          Ask a question
+        </Button>
+      </div>
+    </div>
+    <div class="order-1 flex justify-start lg:order-2 lg:justify-center">
+      <div data-intro-target class="relative h-28 sm:h-40 lg:h-[min(64svh,36rem)]">
+        <div
+          data-flicker-glow
+          aria-hidden="true"
+          class="absolute inset-[-35%] -z-10 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--color-ember)_28%,transparent),transparent)]"
+        ></div>
+        <div data-flicker class="h-full">
+          <LogoMark id="hero-mark" class="h-full w-auto" />
+        </div>
+      </div>
+    </div>
+  </Container>
+</section>

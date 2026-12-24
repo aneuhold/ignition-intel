@@ -68,6 +68,15 @@ class SiteContentService {
   }
 
   /**
+   * Turns a phone number written for people into a `tel:` link.
+   *
+   * @param phone The phone number as shown on the site
+   */
+  telHref(phone: string): string {
+    return `tel:${phone.replace(/[^\d+]/g, '')}`;
+  }
+
+  /**
    * Throws a consistent "missing entry" error when a singleton lookup comes
    * back undefined, narrowing the result to a present entry.
    *

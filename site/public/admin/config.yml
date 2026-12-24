@@ -76,6 +76,27 @@ collections:
               widget: string,
               hint: 'Heading shown above the About text.'
             }
+          - name: facts
+            label: Quick facts
+            label_singular: Fact
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{fields.label}}: {{fields.value}}'
+            hint: 'Short facts listed under the photo. Drag to reorder.'
+            fields:
+              - {
+                  name: label,
+                  label: Label,
+                  widget: string,
+                  hint: 'What the fact is about, e.g. Fire service.'
+                }
+              - {
+                  name: value,
+                  label: Value,
+                  widget: string,
+                  hint: 'The fact itself, e.g. 30 years.'
+                }
           - {
               name: body,
               label: Text,
@@ -188,11 +209,33 @@ collections:
           widget: string,
           hint: 'Paste the link to the YouTube video, e.g. https://www.youtube.com/watch?v=... or https://youtu.be/...'
         }
-      - { name: createdAt, label: Created, widget: hidden, default: '{{datetime}}' }
       - {
-          name: body,
-          label: Details,
-          widget: markdown,
+          name: stamp,
+          label: Rubber stamp,
+          widget: string,
           required: false,
-          hint: 'Optional longer details: syllabus, schedule, prerequisites. Supports bold, links, headings, and inline images.'
+          hint: "One word stamped in red on this course's evidence tag on the home page, e.g. Undetermined. Leave blank for no stamp."
         }
+      - { name: createdAt, label: Created, widget: hidden, default: '{{datetime}}' }
+      - name: sections
+        label: Sections
+        label_singular: Section
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.title}}'
+        hint: 'The parts of the course page below the video, e.g. "Who it is for" or "What it covers". Add, remove, rename, and drag to reorder them. The site styles the titles and the space between sections. A course with no sections shows its short description.'
+        fields:
+          - {
+              name: title,
+              label: Section title,
+              widget: string,
+              hint: 'Shown in large letters above the section. Any wording works.'
+            }
+          - {
+              name: body,
+              label: Section text,
+              widget: markdown,
+              required: false,
+              hint: 'Free-form text. Supports bold, lists, links, headings, and inline images.'
+            }

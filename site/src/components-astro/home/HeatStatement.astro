@@ -1,0 +1,38 @@
+---
+import Container from '../ui/Container.astro';
+
+/**
+ * One sentence filling the screen. As the section scrolls by, the slate behind it warms from
+ * the floor up and heat climbs through the letters (the `.heat-stage` rules in motion.css).
+ * Written fully lit, which is what shows without scroll timelines or with reduced motion.
+ */
+---
+
+<section class="heat-stage relative" aria-labelledby="statement-heading">
+  <div class="heat-stage-view isolate grid h-svh items-center overflow-clip pt-16">
+    <div aria-hidden="true" class="heat-stage-glow absolute inset-0 -z-10">
+      <div class="ember-glow absolute inset-0 [--glow-y:118%]"></div>
+      <div class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-accent/45 to-transparent"></div>
+      <canvas data-ember-field class="absolute inset-0 size-full"></canvas>
+      <div class="heat-seam absolute inset-x-0 bottom-0 h-px"></div>
+    </div>
+    <Container>
+      <h2 id="statement-heading" class="relative font-display text-statement font-black">
+        <span class="block text-foreground/55">
+          Trust the process, <br />
+          not the feeling
+        </span>
+        <span
+          aria-hidden="true"
+          class="heat-stage-fill absolute inset-x-0 top-0 block pb-[0.2em] bg-linear-to-b from-foreground from-20% to-primary bg-clip-text text-transparent"
+        >
+          Trust the process, <br />
+          not the feeling
+        </span>
+      </h2>
+      <p class="mt-10 max-w-md font-body text-xl leading-relaxed text-foreground/90">
+        Confidence is not accuracy.
+      </p>
+    </Container>
+  </div>
+</section>

@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import logoFullTextGold from '../assets/logo-full-text-gold.svg';
+import Container from './ui/Container.astro';
+import EdgeGlow from './ui/EdgeGlow.astro';
+import { globalConstants } from '$util/globalConstants';
+import siteContentService from '$util/SiteContent.service';
+
+/**
+ * Site footer: the logo, links to the main pages, and contact details with any social links
+ * from the CMS.
+ */
+const { phone, email } = (await siteContentService.contact()).data;
+const { links: socialLinks } = (await siteContentService.socialMediaLinks()).data;
+const columns = [
+  {
+    label: 'Pages',
+    links: [
+      { href: '/', label: 'Home' },
+      { href: '/courses', label: 'Courses' },
+      { href: '/about', label: 'About' },
+      { href: '/contact', label: 'Contact' }
+    ]
+  },
+  {
+    label: 'Contact',
+    links: [
+      { href: '/contact', label: 'Send a note' },
+      ...(phone ? [{ href: siteContentService.telHref(phone), label: phone }] : []),
+      { href: `mailto:${email}`, label: email },
+      ...socialLinks.map(({ label, url }) => ({ href: url, label }))
+    ]
+  }
+];
+---
+
+<footer class="relative isolate overflow-clip bg-muted">
+  <EdgeGlow edge="top" />
+  <Container class="grid gap-12 pt-20 pb-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+    <a
+      href="/"
+      class="self-start justify-self-start focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-primary sm:max-lg:col-span-2"
+    >
+      <Image src={logoFullTextGold} alt={`${globalConstants.siteName} home`} class="h-14 w-auto" />
+    </a>
+    {columns.map(({ label, links }) => (
+      <nav aria-label={`Footer: ${label}`} class="flex flex-col gap-4">
+        <p class="font-display text-sm font-bold tracking-[0.2em] text-foreground/80 uppercase">
+          {label}
+        </p>
+        <ul class="flex flex-col gap-1">
+          {links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="inline-block py-1 font-display text-lg text-foreground decoration-accent decoration-2 underline-offset-6 transition-colors duration-(--duration-snap) ease-soft hover:text-primary hover:underline"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </Container>
+  <Container class="pb-10">
+    <p class="font-display text-sm text-foreground/75">
+      &copy; {new Date().getFullYear()} {globalConstants.siteName}
+    </p>
+  </Container>
+</footer>

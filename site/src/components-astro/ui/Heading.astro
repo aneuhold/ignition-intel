@@ -1,0 +1,28 @@
+---
+/**
+ * A Public Sans heading on the site's type scale. Poster and display sizes are for sentences
+ * and stay in sentence case; section size is an uppercase title over a short heat bar; title
+ * size is for cards and lists. `reveal` opts into the line-by-line reveal: `load` plays when
+ * the page shows, `scroll` when the heading scrolls into view.
+ */
+interface Props {
+  level?: 1 | 2 | 3;
+  size?: 'poster' | 'display' | 'section' | 'title';
+  reveal?: 'load' | 'scroll';
+  id?: string;
+  class?: string;
+}
+
+const { level = 2, size = 'section', reveal, id, class: className } = Astro.props;
+const Tag = `h${level}` as const;
+const sizeClass = {
+  poster: 'font-display text-poster font-black text-balance',
+  display: 'font-display text-display font-black text-balance',
+  section: 'section-title heat-bar',
+  title: 'font-display text-title font-bold text-balance'
+}[size];
+---
+
+<Tag id={id} data-split={reveal} class:list={[sizeClass, className]}>
+  <slot />
+</Tag>

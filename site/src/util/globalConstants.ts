@@ -50,7 +50,7 @@ class GlobalConstants {
    * converted to sRGB hex. Used by the web manifest's splash-screen
    * `background_color`. Keep in sync when `--color-background` changes.
    */
-  readonly webManifestBackgroundColor = '#393e46';
+  readonly webManifestBackgroundColor = '#20252c';
 
   /**
    * Single source of truth for the PWA / Apple touch icons. Drives both the

@@ -8,8 +8,9 @@
        color-mix can't express (multi-stop gradients, distinct semantic states).
      - Add a :root primitives layer (palette -> semantic) when a second theme exists. */
 @theme {
-  /* Slate page color, the color the gold logo is paired with. */
-  --color-background: oklch(0.362 0.015 259.8);
+  /* Deep slate page color: the hue of the slate the gold logo is paired with, dark enough
+     that ember gradients read as light. */
+  --color-background: oklch(0.262 0.016 259.8);
 
   /* Stone body copy. */
   --color-foreground: #ece6da;
@@ -31,8 +32,13 @@
      read as text on slate. */
   --color-accent: #b5541f;
 
-  /* Text on accent. Large or bold type only; small text on rust is hard to read. */
-  --color-accent-foreground: #ece6da;
+  /* Rust darkened for small text on paper surfaces (bg-foreground), where --color-accent
+     falls short of 4.5:1. */
+  --color-accent-ink: oklch(from var(--color-accent) calc(l - 0.08) c h);
+
+  /* Hot orange between gold and rust: the bright stop in heat gradients and glows. Light,
+     not ink: use it in gradients, never as a text color. */
+  --color-ember: #e2793a;
 
   /* Typography: two roles. Tailwind generates font-display and font-body. The literal
      font families are configured in astro.config.ts under `fonts`, and the Font
@@ -47,4 +53,35 @@
 
   /* Lora: all long-form copy; italic for subtitles and pull quotes. */
   --font-body: var(--font-lora);
+
+  /* Type scale: display steps for Public Sans, sized against the viewport. Big steps are for
+     ideas and section titles. Sentences (statement, poster, display) stay in sentence case;
+     section titles are uppercase (see the section-title utility in surfaces.css). Body copy
+     and small labels keep Tailwind's default steps.
+     Expand when needed: add a step only when a heading falls between two of these. */
+
+  /* One full-screen statement. */
+  --text-statement: clamp(3.25rem, 11.2vw, 12rem);
+  --text-statement--line-height: 0.9;
+  --text-statement--letter-spacing: -0.04em;
+
+  /* The home hero headline. */
+  --text-poster: clamp(2.75rem, 6.2vw, 6.5rem);
+  --text-poster--line-height: 0.96;
+  --text-poster--letter-spacing: -0.035em;
+
+  /* Page headlines. */
+  --text-display: clamp(2.5rem, 5vw, 4.75rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.03em;
+
+  /* Section titles. */
+  --text-section: clamp(1.875rem, 3.8vw, 3.5rem);
+  --text-section--line-height: 0.98;
+  --text-section--letter-spacing: -0.025em;
+
+  /* Card and list titles. */
+  --text-title: clamp(1.375rem, 1.8vw, 1.625rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.015em;
 }

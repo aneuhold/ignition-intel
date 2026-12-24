@@ -1,23 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CallToAction from '$components-astro/CallToAction.astro';
+import CourseList from '$components-astro/course/CourseList.astro';
+import PageHeader from '$components-astro/PageHeader.astro';
+import Section from '$components-astro/ui/Section.astro';
 import siteContentService from '$util/SiteContent.service';
 
 const courses = await siteContentService.courses();
 ---
 
 <BaseLayout
-  title="Fire Investigation Training | Ignition Intel"
-  description="Fire and arson investigation courses and training offered by Ignition Intel. Placeholder description: update before launch."
+  title="Fire Investigation Courses | Ignition Intel"
+  description="Fire and arson investigation courses from Ignition Intel, each one built on NFPA 921 and the scientific method."
 >
-  <main>
-    <h1>Courses.</h1>
-    <ul>
-      {courses.map((course) => (
-        <li>
-          <a href={`/courses/${course.id}`}>{course.data.title}</a>
-          <p>{course.data.description}</p>
-        </li>
-      ))}
-    </ul>
-  </main>
+  <PageHeader eyebrow="Courses" heading="Training built on the method, not the hunch.">
+    <p data-reveal class="max-w-2xl font-body text-xl leading-relaxed text-foreground/85">
+      Every course is built on NFPA 921 and 1033. Take one on its own, or bring it to an agency.
+    </p>
+  </PageHeader>
+  <Section class="pt-14 sm:pt-16 lg:pt-20">
+    <CourseList items={courses.map((course, index) => ({ course, index }))} headingLevel={2} />
+  </Section>
+  <CallToAction
+    heading="Training for a whole team?"
+    body="Courses can come to fire departments, police agencies, and insurance teams. Send a note with how many people and what they need."
+    label="Ask about on-site training"
+  />
 </BaseLayout>

@@ -1,0 +1,96 @@
+/* Heat and paper: the two surfaces the site is built from. Heat is light on slate (glows,
+   seams, bars); paper is stone with dark ink (evidence tags, the notebook card, photo
+   frames). Every utility draws from tokens.css, so a color change there carries through.
+   Expand when needed: add a utility only when the same multi-stop gradient or shape appears
+   in more than one component; one-offs stay as arbitrary values in markup. */
+
+/* Ember light rising from an edge. Move it with --glow-x and --glow-y. */
+@utility ember-glow {
+  background-image: radial-gradient(
+    ellipse 62% 78% at var(--glow-x, 50%) var(--glow-y, 112%),
+    color-mix(in oklch, var(--color-ember) 46%, transparent),
+    color-mix(in oklch, var(--color-accent) 32%, transparent) 38%,
+    transparent 74%
+  );
+}
+
+/* Hairline of heat along a section edge, brightest at --glow-x. */
+@utility heat-seam {
+  background-image: radial-gradient(
+    ellipse 55% 100% at var(--glow-x, 50%) 50%,
+    var(--color-primary),
+    var(--color-accent) 45%,
+    transparent
+  );
+}
+
+/* Section titles: heavy, uppercase, tight. */
+@utility section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: 900;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--color-foreground);
+}
+
+/* Short gradient bar under a section title. */
+@utility heat-bar {
+  &::after {
+    content: '';
+    display: block;
+    width: 7rem;
+    height: 0.3rem;
+    margin-top: 1.25rem;
+    transform-origin: left center;
+    background-image: linear-gradient(
+      to right,
+      var(--color-primary),
+      var(--color-ember) 35%,
+      var(--color-accent) 65%,
+      transparent
+    );
+  }
+}
+
+/* Ruled notebook lines in faint ink. Line spacing matches leading-7, so text set at that
+   leading sits on the lines. */
+@utility bg-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.75rem - 1px),
+    color-mix(in oklab, var(--color-primary-foreground) 14%, transparent) calc(1.75rem - 1px)
+      1.75rem
+  );
+}
+
+/* Shipping-tag silhouette with chamfered top corners. */
+@utility shape-tag {
+  clip-path: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%, 0 1.5rem);
+}
+
+/* The ScenePhoto measuring outline for a bare image that can't hold markup, such as one
+   placed in markdown: a stone frame with millimetre ticks along the left and bottom. */
+@utility photo-scale {
+  --tick: var(--color-primary-foreground);
+  padding: 0.5rem 0.5rem 1.75rem 1.75rem;
+  background-color: var(--color-foreground);
+  background-image:
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(to top, var(--tick) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(to top, var(--tick) 0 1px, transparent 1px 4px);
+  background-repeat: no-repeat;
+  background-size:
+    calc(100% - 2.25rem) 10px,
+    calc(100% - 2.25rem) 4px,
+    10px calc(100% - 2.25rem),
+    4px calc(100% - 2.25rem);
+  background-position:
+    1.75rem calc(100% - 1.125rem),
+    1.75rem calc(100% - 1.5rem),
+    1.125rem 0.5rem,
+    1.5rem 0.5rem;
+}

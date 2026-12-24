@@ -1,0 +1,36 @@
+---
+import Button from './ui/Button.astro';
+import Container from './ui/Container.astro';
+import Heading from './ui/Heading.astro';
+
+/**
+ * Closing call to action that points at the contact page. It carries no light of its own: the
+ * footer's glow rises into the seam below it.
+ */
+interface Props {
+  heading: string;
+  body: string;
+  href?: string;
+  label: string;
+}
+
+const { heading, body, href = '/contact', label } = Astro.props;
+---
+
+<section class="relative isolate overflow-clip py-24 sm:py-32 lg:py-40">
+  <div
+    aria-hidden="true"
+    class="heat-glow ember-glow absolute inset-x-0 bottom-0 -z-10 h-full origin-bottom"
+  ></div>
+  <Container class="grid items-end gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
+    <Heading size="display" reveal="scroll">
+      {heading}
+    </Heading>
+    <div data-reveal class="flex flex-col items-start gap-8">
+      <p class="font-body text-xl leading-relaxed text-foreground/85">{body}</p>
+      <Button href={href} magnetic>
+        {label}
+      </Button>
+    </div>
+  </Container>
+</section>

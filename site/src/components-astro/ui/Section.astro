@@ -1,0 +1,34 @@
+---
+import Container from './Container.astro';
+import EdgeGlow from './EdgeGlow.astro';
+
+/**
+ * Vertical rhythm for a page section, with optional ember light at its bottom edge.
+ */
+interface Props {
+  id?: string;
+  class?: string;
+  /** `muted` sits the section on the darker recessed slate. */
+  tone?: 'default' | 'muted';
+  /** Lights the bottom edge, hottest at this point. */
+  glow?: 'left' | 'center' | 'right';
+  labelledby?: string;
+}
+
+const { id, class: className, tone = 'default', glow, labelledby } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={labelledby}
+  class:list={[
+    'relative isolate scroll-mt-16 overflow-clip py-24 sm:py-32 lg:py-40',
+    tone === 'muted' && 'bg-muted',
+    className
+  ]}
+>
+  {glow && <EdgeGlow at={glow} />}
+  <Container>
+    <slot />
+  </Container>
+</section>

@@ -1,0 +1,41 @@
+---
+/**
+ * Link styled as a button. `primary` is the gold action, `ghost` sits beside it, and `ink` is
+ * the primary action on paper, where gold has too little contrast. `magnetic` lets the button
+ * lean toward a nearby pointer on devices with a fine pointer.
+ */
+interface Props {
+  href: string;
+  variant?: 'primary' | 'ghost' | 'ink';
+  magnetic?: boolean;
+  class?: string;
+}
+
+const { href, variant = 'primary', magnetic = false, class: className } = Astro.props;
+const variantClass = {
+  primary:
+    'bg-primary text-primary-foreground shadow-[0_0_2.5rem_-0.5rem_var(--color-primary)] hover:bg-foreground',
+  ghost: 'border border-foreground/30 text-foreground hover:border-primary hover:text-primary',
+  ink: 'bg-primary-foreground text-foreground hover:bg-accent-ink'
+}[variant];
+---
+
+<a
+  href={href}
+  data-magnetic={magnetic ? '' : undefined}
+  class:list={[
+    'group/button inline-flex items-center justify-center rounded-full px-7 py-3.5 font-display text-sm font-bold tracking-[0.12em] uppercase transition-colors duration-(--duration-snap) ease-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
+    variantClass,
+    className
+  ]}
+>
+  <span data-magnetic-label class="inline-flex items-center gap-3">
+    <slot />
+    <span
+      aria-hidden="true"
+      class="transition-transform duration-(--duration-snap) ease-soft group-hover/button:translate-x-1"
+    >
+      &rarr;
+    </span>
+  </span>
+</a>

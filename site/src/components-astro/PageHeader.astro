@@ -1,0 +1,48 @@
+---
+import Container from './ui/Container.astro';
+import EdgeGlow from './ui/EdgeGlow.astro';
+import Eyebrow from './ui/Eyebrow.astro';
+import Heading from './ui/Heading.astro';
+
+/**
+ * The opening block of an inner page: an eyebrow and headline over ember light, with an
+ * optional large outlined number on the right.
+ */
+interface Props {
+  eyebrow: string;
+  heading: string;
+  /** Printed very large in outline, e.g. a course number. */
+  number?: string;
+  /** A link above the eyebrow, back to the parent page. */
+  back?: { href: string; label: string };
+}
+
+const { eyebrow, heading, number, back } = Astro.props;
+---
+
+<section class="relative isolate overflow-clip">
+  <EdgeGlow at="right" />
+  {number && (
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute top-6 right-4 -z-10 font-display text-[7rem] leading-none font-black tracking-tighter text-transparent [-webkit-text-stroke:1.5px_color-mix(in_oklch,var(--color-primary)_38%,transparent)] sm:top-auto sm:bottom-[-0.14em] sm:text-[17rem] lg:right-10 lg:text-[24rem]"
+    >
+      {number}
+    </span>
+  )}
+  <Container class="flex flex-col items-start gap-6 py-14 sm:py-20">
+    {back && (
+      <a
+        href={back.href}
+        class="font-display text-sm font-bold text-foreground/80 decoration-accent decoration-2 underline-offset-6 transition-colors duration-(--duration-snap) ease-soft hover:text-primary hover:underline"
+      >
+        &larr; {back.label}
+      </a>
+    )}
+    <Eyebrow>{eyebrow}</Eyebrow>
+    <Heading level={1} size="display" reveal="load" class="max-w-[20ch]">
+      {heading}
+    </Heading>
+    <slot />
+  </Container>
+</section>

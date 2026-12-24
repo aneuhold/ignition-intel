@@ -1,41 +1,105 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CallToAction from '$components-astro/CallToAction.astro';
+import CourseList from '$components-astro/course/CourseList.astro';
+import CourseSections from '$components-astro/course/CourseSections.astro';
+import VideoPoster from '$components-astro/course/VideoPoster.astro';
+import PageHeader from '$components-astro/PageHeader.astro';
+import Button from '$components-astro/ui/Button.astro';
+import Container from '$components-astro/ui/Container.astro';
+import PaperCard from '$components-astro/ui/PaperCard.astro';
+import ScenePhoto from '$components-astro/ui/ScenePhoto.astro';
+import Section from '$components-astro/ui/Section.astro';
+import courseNumberService from '$util/CourseNumber.service';
 import siteContentService from '$util/SiteContent.service';
-import youTubeService from '$util/YouTube.service';
 
-interface Props {
+interface CourseItem {
   course: CollectionEntry<'courses'>;
+  index: number;
+}
+
+interface Props extends CourseItem {
+  next: CourseItem;
 }
 
 /**
  * See docs: https://docs.astro.build/en/reference/routing-reference/#getstaticpaths
  */
 export const getStaticPaths: GetStaticPaths = async () => {
-  const courses = await siteContentService.courses();
-  return courses.map((course) => ({ params: { slug: course.id }, props: { course } }));
+  const items = (await siteContentService.courses()).map((course, index) => ({ course, index }));
+  return items.map((item) => ({
+    params: { slug: item.course.id },
+    props: { ...item, next: items[(item.index + 1) % items.length] }
+  }));
 };
 
-const { course } = Astro.props;
-const { title, description, videoUrl } = course.data;
-const { Content } = await render(course);
+const { course, index, next } = Astro.props;
+const { title, description, videoUrl, sections } = course.data;
+const number = courseNumberService.number(index);
+const contactHref = `/contact?course=${encodeURIComponent(course.id)}`;
 ---
 
-<BaseLayout title={`${title} | Ignition Intel Courses`} description={description}>
-  <main>
-    <h1>{title}</h1>
-    <p>{description}</p>
-    <iframe
-      src={youTubeService.convertToEmbedUrl(videoUrl)}
-      title={`${title} video`}
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen
-      loading="lazy"
-      class="aspect-video w-full"
-    ></iframe>
-    <Content />
-  </main>
+<BaseLayout title={`${title} | Ignition Intel`} description={description}>
+  <PageHeader
+    eyebrow={`Course ${number}`}
+    heading={title}
+    number={number}
+    back={{ href: '/courses', label: 'All courses' }}
+  />
+
+  <div class="group/course relative isolate overflow-x-clip pb-24 sm:pb-32">
+    <ScenePhoto bleed>
+      <VideoPoster videoUrl={videoUrl} title={title} />
+    </ScenePhoto>
+
+    <Container class="grid gap-x-20 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <!-- On wide screens the card laps over the video's bottom edge. Once the player is loaded it drops clear,
+           so it never covers the player's own controls. -->
+      <aside
+        aria-labelledby="course-info-heading"
+        class="z-10 mt-10 transition-[margin] duration-(--duration-glide) ease-soft lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:-mt-36 lg:self-start lg:group-has-[iframe]/course:mt-12"
+      >
+        <PaperCard class="rotate-[0.8deg]">
+          <p class="font-display text-xs leading-7 font-black tracking-[0.18em] text-accent-ink uppercase">
+            Course {number}
+          </p>
+          <h2
+            id="course-info-heading"
+            class="font-display text-2xl leading-7 font-black tracking-tight"
+          >
+            Get more info about this course
+          </h2>
+          <p class="mt-7 font-body text-base leading-7">
+            Dates, location, cost, or bringing it to an agency. Send a note and ask.
+          </p>
+          <Button href={contactHref} variant="ink" class="mt-7 w-full">
+            Get more info
+          </Button>
+        </PaperCard>
+      </aside>
+
+      <div class="min-w-0 pt-14 lg:col-start-1 lg:row-start-1 lg:pt-20">
+        <p class="max-w-3xl font-body text-2xl leading-snug text-foreground sm:text-3xl sm:leading-snug">
+          {description}
+        </p>
+        <CourseSections sections={sections} />
+      </div>
+    </Container>
+  </div>
+
+  {next.index !== index && (
+    <Section tone="muted" glow="left" class="py-16 sm:py-20 lg:py-24">
+      <h2 class="mb-6 font-display text-title font-bold">Next course</h2>
+      <CourseList items={[next]} headingLevel={3} />
+    </Section>
+  )}
+
+  <CallToAction
+    heading="Want to know more about this course?"
+    body={`Send a note about ${title}. The form is already filled in with the course.`}
+    href={contactHref}
+    label="Get more info about this course"
+  />
 </BaseLayout>
