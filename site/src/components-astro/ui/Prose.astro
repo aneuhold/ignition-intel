@@ -1,0 +1,30 @@
+---
+/**
+ * Typography for rendered markdown. Second-level headings match the site's section titles;
+ * third-level and below are subheads inside a section. Images get the measuring outline.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+  class:list={[
+    'font-body text-lg leading-relaxed text-foreground/85 [&>:first-child]:mt-0 [&>:last-child]:mb-0',
+    '[&_p]:mb-6 [&_strong]:font-bold [&_strong]:text-foreground',
+    '[&_a]:text-primary [&_a]:underline [&_a]:decoration-accent [&_a]:decoration-2 [&_a]:underline-offset-4 [&_a]:transition-colors [&_a]:duration-(--duration-snap) hover:[&_a]:text-foreground',
+    '[&_h2]:section-title [&_h2]:heat-bar [&_h2]:mt-24 [&_h2]:mb-9 lg:[&_h2]:mt-32',
+    '[&_h3]:mt-12 [&_h3]:mb-4 [&_h3]:font-display [&_h3]:text-title [&_h3]:font-bold [&_h3]:text-foreground',
+    '[&_:is(h4,h5,h6)]:mt-8 [&_:is(h4,h5,h6)]:mb-3 [&_:is(h4,h5,h6)]:font-display [&_:is(h4,h5,h6)]:text-lg [&_:is(h4,h5,h6)]:font-bold [&_:is(h4,h5,h6)]:text-primary',
+    '[&_ul]:mb-8 [&_ul]:grid [&_ul]:gap-3 [&_ul>li]:relative [&_ul>li]:pl-8',
+    '[&_ul>li]:before:absolute [&_ul>li]:before:top-[0.72em] [&_ul>li]:before:left-0 [&_ul>li]:before:h-0.5 [&_ul>li]:before:w-5 [&_ul>li]:before:bg-linear-to-r [&_ul>li]:before:from-primary [&_ul>li]:before:to-accent',
+    '[&_ol]:mb-8 [&_ol]:grid [&_ol]:list-decimal [&_ol]:gap-3 [&_ol]:pl-8 [&_ol>li]:pl-1 [&_ol>li]:marker:font-display [&_ol>li]:marker:font-bold [&_ol>li]:marker:text-primary',
+    '[&_blockquote]:my-10 [&_blockquote]:font-display [&_blockquote]:text-2xl [&_blockquote]:leading-snug [&_blockquote]:font-bold [&_blockquote]:text-foreground',
+    '[&_img]:photo-scale [&_img]:my-10 [&_img]:h-auto [&_img]:w-full',
+    className
+  ]}
+>
+  <slot />
+</div>

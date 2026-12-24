@@ -1,0 +1,67 @@
+---
+/**
+ * A forensic photo scale: millimetre-style ticks with a number every "centimetre", in dark
+ * ink on stone. `horizontal` reads left to right from 0 and `vertical` reads bottom to top
+ * from 0, so the two meeting at a corner form an L-shaped scale. Fills its box and clips
+ * whatever doesn't fit.
+ */
+interface Props {
+  orientation: 'horizontal' | 'vertical';
+  class?: string;
+}
+
+const { orientation, class: className } = Astro.props;
+const horizontal = orientation === 'horizontal';
+
+/** Pixels per numbered unit. */
+const unit = 40;
+/** Enough numbers to cross the widest and tallest frame the site renders. */
+const labels = Array.from({ length: horizontal ? 96 : 40 }, (_, index) => index);
+/** Dash patterns for the short, half-unit, and whole-unit ticks, and how deep each reaches. */
+const ticks = [
+  { dash: '1 3', depth: 4 },
+  { dash: '1 19', depth: 7 },
+  { dash: '1 39', depth: 10 }
+];
+const textClass = 'fill-current font-display text-[7px] font-bold';
+---
+
+<svg
+  aria-hidden="true"
+  class:list={[
+    'block overflow-hidden bg-foreground stroke-current text-primary-foreground',
+    horizontal ? 'h-5 w-full' : 'h-full w-5',
+    className
+  ]}
+>
+  {horizontal ? (
+    <>
+      {ticks.map(({ dash, depth }) => (
+        <line x1="0" x2="100%" stroke-dasharray={dash} stroke-width={depth * 2} />
+      ))}
+      {labels.map((label) => (
+        <text x={label * unit + 2.5} y="18.5" stroke="none" class={textClass}>
+          {label}
+        </text>
+      ))}
+    </>
+  ) : (
+    <svg y="100%" overflow="visible">
+      {ticks.map(({ dash, depth }) => (
+        <line
+          x1="20"
+          x2="20"
+          y1="0"
+          y2={-labels.length * unit}
+          stroke-dasharray={dash}
+          stroke-width={depth * 2}
+        />
+      ))}
+      {labels.map((label) => (
+        <text x="1" y={-label * unit - 2.5} stroke="none" class={textClass}>
+          {label}
+        </text>
+      ))}
+    </svg>
+  )}
+</svg>

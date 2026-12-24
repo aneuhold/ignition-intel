@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Heading from '../ui/Heading.astro';
+import courseNumberService from '$util/CourseNumber.service';
+
+/**
+ * Courses as numbered rows between hairlines. Heat fills a row from below and its number
+ * turns gold on hover or focus.
+ */
+interface Props {
+  /** Each course with its 0-based position in display order. */
+  items: { course: CollectionEntry<'courses'>; index: number }[];
+  headingLevel: 2 | 3;
+}
+
+const { items, headingLevel } = Astro.props;
+---
+
+<ol class="border-t border-foreground/20">
+  {items.map(({ course, index }) => (
+    <li data-reveal>
+      <a
+        href={`/courses/${course.id}`}
+        class="group relative isolate grid grid-cols-[3rem_1fr] items-baseline gap-x-3 gap-y-2 overflow-clip border-b border-foreground/20 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-4 lg:grid-cols-[4rem_minmax(0,5fr)_minmax(0,6fr)_2rem] lg:gap-x-8 lg:py-7"
+      >
+        <span
+          aria-hidden="true"
+          class="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-linear-to-t from-accent/55 to-accent/5 transition-transform duration-(--duration-glide) ease-soft group-hover:scale-y-100 group-focus-visible:scale-y-100"
+        />
+        <span class="font-display text-2xl leading-none font-black text-foreground/60 tabular-nums transition-colors duration-(--duration-glide) ease-soft group-hover:text-primary group-focus-visible:text-primary lg:text-3xl">
+          {courseNumberService.number(index)}
+        </span>
+        <Heading level={headingLevel} size="title">
+          {course.data.title}
+        </Heading>
+        <p class="col-start-2 font-body text-base leading-relaxed text-foreground/85 lg:col-start-3">
+          {course.data.description}
+        </p>
+        <span
+          aria-hidden="true"
+          class="hidden font-display text-xl text-primary transition-transform duration-(--duration-snap) ease-soft group-hover:translate-x-1 lg:block"
+        >
+          &rarr;
+        </span>
+      </a>
+    </li>
+  ))}
+</ol>

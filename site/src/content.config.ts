@@ -18,7 +18,8 @@ const home = defineCollection({
 const about = defineCollection({
   loader: glob({ pattern: 'about.md', base: 'src/content' }),
   schema: z.object({
-    heading: z.string()
+    heading: z.string(),
+    facts: z.array(z.object({ label: z.string(), value: z.string() })).default([])
   })
 });
 
@@ -67,6 +68,8 @@ const courses = defineCollection({
     videoUrl: z.url().refine((url) => youTubeService.extractVideoId(url) !== undefined, {
       message: 'Must be a YouTube video link'
     }),
+    stamp: z.string().optional(),
+    sections: z.array(z.object({ title: z.string(), body: z.string().default('') })).default([]),
     order: z.number().optional(),
     createdAt: z.coerce.date()
   })

@@ -1,0 +1,52 @@
+---
+import EdgeGlow from './EdgeGlow.astro';
+import Ruler from './Ruler.astro';
+
+/**
+ * The measuring outline every photo and video sits in: a stone mount with an L-shaped photo
+ * scale along the left and bottom. Slot an image or player to fill it; with nothing slotted
+ * it is a labelled placeholder. `bleed` runs the frame from one edge of the screen to the
+ * other, for video.
+ */
+interface Props {
+  /** What the eventual photo shows, printed inside the empty placeholder. */
+  placeholder?: string;
+  caption?: string;
+  bleed?: boolean;
+  class?: string;
+}
+
+const { placeholder, caption, bleed = false, class: className } = Astro.props;
+---
+
+<figure class:list={['flex flex-col gap-3', className]}>
+  <div
+    class:list={[
+      'grid grid-cols-[1.25rem_minmax(0,1fr)] grid-rows-[1fr_1.25rem] bg-foreground',
+      !bleed && 'p-2 shadow-[0_2rem_4rem_-1.5rem_rgb(0_0_0/0.7)] sm:p-3'
+    ]}
+  >
+    <Ruler orientation="vertical" class="border-r border-primary-foreground/30" />
+    <div
+      class:list={[
+        'relative isolate overflow-hidden bg-muted',
+        bleed ? 'h-[min(56.25vw,82svh)]' : 'aspect-[4/5]'
+      ]}
+    >
+      <slot>
+        <EdgeGlow seam={false} />
+        <p class="grid h-full place-content-center gap-3 p-8 text-center font-body text-base text-foreground/80 italic">
+          <span class="font-display text-xs font-bold tracking-[0.24em] text-foreground uppercase not-italic">
+            Photo placeholder
+          </span>
+          {placeholder}
+        </p>
+      </slot>
+    </div>
+    <span aria-hidden="true" class="bg-foreground"></span>
+    <Ruler orientation="horizontal" class="border-t border-primary-foreground/30" />
+  </div>
+  {caption && (
+    <figcaption class="font-body text-base text-foreground/75 italic">{caption}</figcaption>
+  )}
+</figure>

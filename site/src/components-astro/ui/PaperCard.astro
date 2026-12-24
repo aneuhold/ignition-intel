@@ -1,0 +1,20 @@
+---
+/**
+ * A ruled notebook page in stone paper and dark ink, with a rust margin rule. Text set at
+ * `leading-7` sits on the lines.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+  class:list={[
+    'bg-ruled relative bg-foreground py-7 pr-6 pl-13 text-primary-foreground shadow-[0_2rem_4rem_-1.5rem_rgb(0_0_0/0.7)] before:absolute before:inset-y-0 before:left-9 before:w-px before:bg-accent/60',
+    className
+  ]}
+>
+  <slot />
+</div>

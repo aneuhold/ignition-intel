@@ -1,18 +1,53 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CallToAction from '$components-astro/CallToAction.astro';
+import Container from '$components-astro/ui/Container.astro';
+import EdgeGlow from '$components-astro/ui/EdgeGlow.astro';
+import Prose from '$components-astro/ui/Prose.astro';
+import ScenePhoto from '$components-astro/ui/ScenePhoto.astro';
 import siteContentService from '$util/SiteContent.service';
 
 const entry = await siteContentService.about();
+const { heading, facts } = entry.data;
 const { Content } = await render(entry);
 ---
 
 <BaseLayout
   title="About Nicole Brewer | Ignition Intel"
-  description="About Ignition Intel and fire investigation instructor Nicole Brewer. Placeholder description: update before launch."
+  description="About Ignition Intel and fire investigation instructor Nicole Brewer: background, certifications, and approach to teaching."
 >
-  <main>
-    <h1>{entry.data.heading}</h1>
-    <Content />
-  </main>
+  <div class="relative isolate overflow-x-clip pt-12 pb-24 sm:pt-16 sm:pb-32">
+    <EdgeGlow edge="top" at="left" seam={false} />
+    <Container class="grid gap-x-24 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr]">
+      <h1 class="font-display text-3xl font-bold tracking-tight sm:text-4xl lg:col-start-2">
+        {heading}
+      </h1>
+      <!-- Taller than the screen, so it scrolls to its end and then holds there. -->
+      <div class="flex flex-col gap-10 lg:sticky lg:bottom-10 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-end">
+        <ScenePhoto placeholder="Nicole on a fire scene" />
+        <dl class="border-t border-foreground/20" aria-label="Quick facts">
+          {facts.map(({ label, value }) => (
+            <div class="flex flex-col gap-1 border-b border-foreground/20 py-4">
+              <dt class="font-display text-sm font-bold text-primary">{label}</dt>
+              <dd class="font-display text-xl leading-snug font-black text-foreground sm:text-2xl">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div class="min-w-0 max-lg:pt-6 lg:col-start-2">
+        <Prose class="[&>p:first-child]:text-2xl [&>p:first-child]:leading-snug [&>p:first-child]:text-foreground">
+          <Content />
+        </Prose>
+      </div>
+    </Container>
+  </div>
+  <CallToAction
+    heading="Start with the method."
+    body="Every course works from the same seven steps, and every one can be taken on its own."
+    href="/courses"
+    label="See the courses"
+  />
 </BaseLayout>

@@ -1,20 +1,54 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CallToAction from '$components-astro/CallToAction.astro';
+import CourseTag from '$components-astro/home/CourseTag.astro';
+import HeatStatement from '$components-astro/home/HeatStatement.astro';
+import HomeHero from '$components-astro/home/HomeHero.astro';
+import IntroOverlay from '$components-astro/home/IntroOverlay.astro';
+import MethodWalkthrough from '$components-astro/home/MethodWalkthrough.astro';
+import Button from '$components-astro/ui/Button.astro';
+import Heading from '$components-astro/ui/Heading.astro';
+import Section from '$components-astro/ui/Section.astro';
+import { globalConstants } from '$util/globalConstants';
 import siteContentService from '$util/SiteContent.service';
 
-const { title, tagline, heroImage, heroImageAlt = '' } = (await siteContentService.home()).data;
+/** How many evidence tags the home page hangs before pointing to the full list. */
+const tagCount = 4;
+
+const { title, tagline, heroImage, heroImageAlt } = (await siteContentService.home()).data;
+const courses = await siteContentService.courses();
 ---
 
 <BaseLayout
-  title={`${title} | Fire & Arson Investigation Training`}
-  description="Ignition Intel offers fire and arson investigation courses and training, taught by Nicole Brewer. Placeholder description: update before launch."
+  title={`${globalConstants.siteName} | Fire & Arson Investigation Training`}
+  description="Fire and arson investigation courses built on NFPA 921 and the scientific method, for working investigators and for people new to the field."
 >
-  <main>
-    {heroImage && (
-      <Image src={heroImage} alt={heroImageAlt} inferSize loading="eager" fetchpriority="high" />
-    )}
-    <h1>{title}</h1>
-    {tagline && <p>{tagline}</p>}
-  </main>
+  <IntroOverlay />
+  <HomeHero title={title} tagline={tagline} image={heroImage} imageAlt={heroImageAlt} />
+  <HeatStatement />
+  <MethodWalkthrough />
+
+  <Section id="courses" labelledby="courses-heading">
+    <div class="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
+      <Heading id="courses-heading" reveal="scroll">
+        Pick a place to start
+      </Heading>
+      <Button href="/courses" variant="ghost">
+        All {courses.length} courses
+      </Button>
+    </div>
+    <ul class="mt-10 grid gap-x-7 gap-y-10 md:grid-cols-2 lg:mt-14 xl:grid-cols-[minmax(0,1.75fr)_repeat(3,minmax(0,1fr))]">
+      {courses.slice(0, tagCount).map((course, index) => (
+        <li class="flex">
+          <CourseTag course={course} index={index} large={index === 0} />
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <CallToAction
+    heading="Not sure which course fits?"
+    body="Send a note with the work you do now and what you want to get better at. If none of the courses fit yet, that is what the answer will say."
+    label="Ask a question"
+  />
 </BaseLayout>

@@ -1,0 +1,42 @@
+---
+/**
+ * Ember light at the bottom or top edge of a section, with a hairline of heat along the
+ * edge itself. It swells as the edge scrolls in. Place it inside a `relative isolate` parent
+ * that clips its overflow.
+ */
+interface Props {
+  edge?: 'top' | 'bottom';
+  /** Where along the edge the light is hottest. */
+  at?: 'left' | 'center' | 'right';
+  /** Draws the hairline along the edge. */
+  seam?: boolean;
+}
+
+const { edge = 'bottom', at = 'center', seam = true } = Astro.props;
+const xClass = {
+  left: '[--glow-x:14%]',
+  center: '[--glow-x:50%]',
+  right: '[--glow-x:86%]'
+}[at];
+---
+
+<div
+  aria-hidden="true"
+  class:list={[
+    'pointer-events-none absolute inset-x-0 -z-10 h-[min(38rem,100%)]',
+    edge === 'top' ? 'top-0' : 'bottom-0',
+    xClass
+  ]}
+>
+  <div
+    class:list={[
+      'heat-glow ember-glow absolute inset-0',
+      edge === 'top' ? 'origin-top [--glow-y:-12%]' : 'origin-bottom [--glow-y:112%]'
+    ]}
+  ></div>
+  {seam && (
+    <div
+      class:list={['heat-seam absolute inset-x-0 h-px', edge === 'top' ? 'top-0' : 'bottom-0']}
+    />
+  )}
+</div>
