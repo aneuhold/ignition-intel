@@ -48,21 +48,7 @@ collections:
               label: Tagline,
               widget: string,
               required: false,
-              hint: 'One short line shown under the title. Leave blank for none.'
-            }
-          - {
-              name: heroImage,
-              label: Hero image,
-              widget: image,
-              required: false,
-              hint: 'Large background photo at the top of the home page. Upload a wide JPG or PNG; it will be optimized automatically. Leave blank for a plain header.'
-            }
-          - {
-              name: heroImageAlt,
-              label: Hero image description,
-              widget: string,
-              required: false,
-              hint: 'Short, specific description of the hero photo, used by screen readers and search. Write what someone would see.'
+              hint: 'One or two sentences shown under the title. Leave blank for none.'
             }
 
       - name: about
@@ -74,14 +60,55 @@ collections:
               name: heading,
               label: Heading,
               widget: string,
-              hint: 'Heading shown above the About text.'
+              hint: 'Heading at the top of the About page.'
             }
           - {
-              name: body,
-              label: Text,
-              widget: markdown,
-              hint: 'Free-form text. Supports bold, links, headings, and inline images.'
+              name: intro,
+              label: Introduction,
+              widget: text,
+              required: false,
+              hint: 'A sentence or two shown right under the heading. Leave blank for none.'
             }
+          - {
+              name: photo,
+              label: Photo,
+              widget: image,
+              required: false,
+              hint: 'Portrait shown beside the text. A tall photo works best. Leave blank to show a labeled placeholder.'
+            }
+          - {
+              name: photoAlt,
+              label: Photo description,
+              widget: string,
+              required: false,
+              hint: 'Short, specific description of the photo, used by screen readers and search. Write what someone would see.'
+            }
+          - name: facts
+            label: Quick facts
+            label_singular: Fact
+            widget: list
+            required: false
+            summary: '{{fields.label}}: {{fields.value}}'
+            hint: 'Short facts listed under the photo. Drag to reorder.'
+            fields:
+              - { name: label, label: Label, widget: string, hint: 'What the fact is, e.g. Fire service.' }
+              - { name: value, label: Value, widget: string, hint: 'The fact itself, e.g. 30 years.' }
+          - name: sections
+            label: Sections
+            label_singular: Section
+            widget: list
+            required: false
+            summary: '{{fields.title}}'
+            hint: 'Titled blocks of text, shown in this order. Add, remove, rename, or drag to reorder.'
+            fields:
+              - { name: title, label: Section title, widget: string, hint: 'Shown as the heading of this block.' }
+              - {
+                  name: body,
+                  label: Section text,
+                  widget: markdown,
+                  required: false,
+                  hint: 'Free-form text. Supports bold, lists, links, headings, and images.'
+                }
 
       - name: contact
         label: Contact Info
@@ -188,11 +215,33 @@ collections:
           widget: string,
           hint: 'Paste the link to the YouTube video, e.g. https://www.youtube.com/watch?v=... or https://youtu.be/...'
         }
-      - { name: createdAt, label: Created, widget: hidden, default: '{{datetime}}' }
       - {
-          name: body,
-          label: Details,
-          widget: markdown,
+          name: stamp,
+          label: Stamp,
+          widget: string,
           required: false,
-          hint: 'Optional longer details: syllabus, schedule, prerequisites. Supports bold, links, headings, and inline images.'
+          hint: 'One word stamped in rust ink across this course on the home page, e.g. Undetermined. Leave blank for no stamp.'
         }
+      - { name: createdAt, label: Created, widget: hidden, default: '{{datetime}}' }
+      - name: sections
+        label: Sections
+        label_singular: Section
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.title}}'
+        hint: "The parts of the course page below the video, shown in this order. Add as many as this course needs, call them anything, and drag to reorder. The page styles the titles and the spacing. With no sections, the page still shows the video and how to ask about the course."
+        fields:
+          - {
+              name: title,
+              label: Section title,
+              widget: string,
+              hint: "Shown as the large heading of this section, e.g. Who it's for."
+            }
+          - {
+              name: body,
+              label: Section text,
+              widget: markdown,
+              required: false,
+              hint: 'Free-form text. Supports bold, lists, links, headings, and images.'
+            }

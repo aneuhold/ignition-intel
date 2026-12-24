@@ -27,8 +27,8 @@
   /* Text on primary. */
   --color-primary-foreground: #2e3238;
 
-  /* Rust. Fills and underlines only (buttons, the current-page nav mark); too dark to
-     read as text on slate. */
+  /* Rust, kept for heat and origin: glows, heat vectors, the area of origin, and the stamp.
+     Too dark to read as text on slate. */
   --color-accent: #b5541f;
 
   /* Text on accent. Large or bold type only; small text on rust is hard to read. */
@@ -41,8 +41,8 @@
      which face plays which role.
      Expand when needed: add --font-mono if monospace is required. */
 
-  /* Public Sans: headings, buttons, nav, eyebrow labels. Headings bold; eyebrows bold,
-     uppercase, widely tracked. */
+  /* Public Sans: headings, buttons, nav, labels. Headings semibold; labels bold, uppercase,
+     widely tracked. */
   --font-display: var(--font-public-sans);
 
   /* Lora: all long-form copy; italic for subtitles and pull quotes. */

@@ -1,0 +1,43 @@
+---
+import HomeHero from './HomeHero.astro';
+import IntroOverlay from './IntroOverlay.astro';
+import MethodWalkthrough from './MethodWalkthrough.astro';
+
+/**
+ * The opening of the home page: the hero and the scene diagram over one shared backdrop, so
+ * the embers of the first can settle into the lines of the second. The sequence itself runs in
+ * `HomeScene.service.ts`. With reduced motion the glow stays in the hero and nothing moves.
+ */
+interface Props {
+  title: string;
+  tagline?: string;
+}
+
+const { title, tagline } = Astro.props;
+---
+
+<IntroOverlay />
+<div data-home-scene class="relative isolate bg-background bg-grid">
+  <div
+    data-scene-glow
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-svh bg-heat [--heat-x:72%] [--heat-y:112%] motion-safe:fixed motion-reduce:mask-b-from-60%"
+  >
+  </div>
+  <canvas
+    data-ember-field
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-x-0 top-0 z-10 h-lvh w-full motion-reduce:hidden"></canvas>
+  <HomeHero title={title} tagline={tagline} />
+  <MethodWalkthrough />
+</div>
+
+<script>
+  import homeSceneService from './HomeScene.service';
+  import motionService from '$util/Motion.service';
+
+  motionService.bindToPage(() => {
+    const scene = document.querySelector<HTMLElement>('[data-home-scene]');
+    return scene ? homeSceneService.attach(scene) : null;
+  });
+</script>

@@ -1,0 +1,21 @@
+---
+import { buttonClasses } from './buttonClasses';
+
+/** Link styled as a button. A trailing arrow nudges right on hover. */
+interface Props {
+  href: string;
+  variant?: keyof typeof buttonClasses;
+  class?: string;
+}
+
+const { href, variant = 'primary', class: className } = Astro.props;
+---
+
+<a href={href} class:list={[buttonClasses[variant], className]}>
+  <slot />
+  <span
+    aria-hidden="true"
+    class="transition-transform duration-(--duration-snap) ease-soft group-hover:translate-x-1"
+    >&rarr;</span
+  >
+</a>

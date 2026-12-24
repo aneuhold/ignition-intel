@@ -1,18 +1,71 @@
 ---
-import { render } from 'astro:content';
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactCta from '$components-astro/ContactCta.astro';
+import QuickFacts from '$components-astro/QuickFacts.astro';
+import Heading from '$components-astro/ui/Heading.astro';
+import Label from '$components-astro/ui/Label.astro';
+import Markdown from '$components-astro/ui/Markdown.astro';
+import ScenePhoto from '$components-astro/ui/ScenePhoto.astro';
+import Section from '$components-astro/ui/Section.astro';
 import siteContentService from '$util/SiteContent.service';
 
-const entry = await siteContentService.about();
-const { Content } = await render(entry);
+const { heading, intro, photo, photoAlt = '', facts, sections } = (await siteContentService.about())
+  .data;
 ---
 
 <BaseLayout
   title="About Nicole Brewer | Ignition Intel"
-  description="About Ignition Intel and fire investigation instructor Nicole Brewer. Placeholder description: update before launch."
+  description="Nicole Brewer investigates fires and teaches fire investigators: current work, fire service, education, certifications, and service to the profession."
 >
-  <main>
-    <h1>{entry.data.heading}</h1>
-    <Content />
-  </main>
+  <Section>
+    <div
+      class="grid gap-x-16 gap-y-12 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[22rem_minmax(0,1fr)] xl:gap-x-24"
+    >
+      <div class="lg:col-start-2">
+        <Label>About</Label>
+        <Heading as="h1" class="mt-4">{heading}</Heading>
+        {intro && <p class="mt-5 max-w-[60ch] text-xl leading-relaxed text-foreground/90">{intro}</p>}
+      </div>
+      <div class="max-lg:max-w-sm lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        {
+          photo ? (
+            <ScenePhoto aspect="portrait">
+              <Image
+                src={photo}
+                alt={photoAlt}
+                inferSize
+                loading="eager"
+                class="absolute inset-0 h-full w-full object-cover"
+              />
+            </ScenePhoto>
+          ) : (
+            <ScenePhoto aspect="portrait" placeholder="Nicole Brewer documenting a fire scene" />
+          )
+        }
+        {facts.length > 0 && <QuickFacts facts={facts} />}
+      </div>
+      <div class="grid gap-x-12 gap-y-11 md:grid-cols-2 lg:col-start-2">
+        {
+          sections.map(({ title, body }) => (
+            <section class="relative pt-5">
+              <span
+                aria-hidden="true"
+                data-leader="left"
+                class="absolute inset-x-0 top-0 h-px bg-primary/60"
+              />
+              <h2 class="font-display text-xl leading-snug font-bold tracking-tight uppercase">{title}</h2>
+              <Markdown source={body} size="base" class="mt-4" />
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+  <ContactCta
+    tone="muted"
+    heading="Questions about a course?"
+    body="Send a note about what you want to learn, or what your agency needs."
+    label="Send a note"
+  />
 </BaseLayout>

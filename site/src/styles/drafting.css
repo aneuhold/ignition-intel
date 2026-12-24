@@ -1,0 +1,77 @@
+/* Drafting surfaces: the survey grid behind every section, the heat glow, and the paper and
+   evidence textures. Colors derive from the tokens so a token swap retunes them. Tailwind
+   generates `bg-grid`, `bg-heat`, `bg-hatch`, `bg-ruled`, and `shape-tag`. */
+
+/* Laptop-height screens, for sections that have to fit the viewport whole. */
+@custom-variant short (@media (max-height: 53rem));
+
+/* Major lines every 6rem with minor lines every 1.5rem, like engineering paper. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      oklch(from var(--color-foreground) l c h / 0.055) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      oklch(from var(--color-foreground) l c h / 0.055) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to right,
+      oklch(from var(--color-foreground) l c h / 0.022) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      oklch(from var(--color-foreground) l c h / 0.022) 1px,
+      transparent 1px
+    );
+  background-size:
+    6rem 6rem,
+    6rem 6rem,
+    1.5rem 1.5rem,
+    1.5rem 1.5rem;
+  background-position: -1px -1px;
+}
+
+/* A low rust glow. Place its center with --heat-x and --heat-y, e.g. [--heat-x:15%]. */
+@utility bg-heat {
+  background-image: radial-gradient(
+    ellipse 60% 80% at var(--heat-x, 85%) var(--heat-y, 120%),
+    color-mix(in oklch, var(--color-accent) 34%, transparent),
+    transparent 70%
+  );
+}
+
+/* 45 degree section hatching in gold, for empty photo frames. */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    oklch(from var(--color-primary) l c h / 0.14) 0 1px,
+    transparent 1px 10px
+  );
+}
+
+/* Ruled notebook lines in faint ink, for paper surfaces (bg-foreground). Line spacing
+   matches leading-7 so text set at that leading sits on the lines. */
+@utility bg-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.75rem - 1px),
+    oklch(from var(--color-primary-foreground) l c h / 0.14) calc(1.75rem - 1px) 1.75rem
+  );
+}
+
+/* Evidence tag silhouette: chamfered top corners. */
+@utility shape-tag {
+  clip-path: polygon(
+    1.5rem 0,
+    calc(100% - 1.5rem) 0,
+    100% 1.5rem,
+    100% 100%,
+    0 100%,
+    0 1.5rem
+  );
+}

@@ -5,20 +5,26 @@ import { z } from 'astro/zod';
 import { defineCollection } from 'astro:content';
 import youTubeService from './util/YouTube.service';
 
+/** Titled blocks of free-form markdown that an editor can add, remove, reorder, and retitle. */
+const sections = z.array(z.object({ title: z.string(), body: z.string().default('') })).default([]);
+
 const home = defineCollection({
   loader: glob({ pattern: 'home.json', base: 'src/content' }),
   schema: z.object({
     title: z.string(),
-    tagline: z.string().optional(),
-    heroImage: z.url().optional(),
-    heroImageAlt: z.string().optional()
+    tagline: z.string().optional()
   })
 });
 
 const about = defineCollection({
   loader: glob({ pattern: 'about.md', base: 'src/content' }),
   schema: z.object({
-    heading: z.string()
+    heading: z.string(),
+    intro: z.string().optional(),
+    photo: z.url().optional(),
+    photoAlt: z.string().optional(),
+    facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+    sections
   })
 });
 
@@ -67,6 +73,8 @@ const courses = defineCollection({
     videoUrl: z.url().refine((url) => youTubeService.extractVideoId(url) !== undefined, {
       message: 'Must be a YouTube video link'
     }),
+    stamp: z.string().optional(),
+    sections,
     order: z.number().optional(),
     createdAt: z.coerce.date()
   })

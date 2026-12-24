@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets';
+import logoFull from '../assets/logo-full-text-gold.svg';
+import Container from './ui/Container.astro';
+import Label from './ui/Label.astro';
+import { globalConstants } from '$util/globalConstants';
+import siteContentService from '$util/SiteContent.service';
+
+/** Site-wide footer: the logo, links to the main pages, and how to get in touch. */
+const [{ phone, email }, { links: socialLinks }] = await Promise.all([
+  siteContentService.contact().then((entry) => entry.data),
+  siteContentService.socialMediaLinks().then((entry) => entry.data)
+]);
+const pages = [
+  { href: '/', label: 'Home' },
+  { href: '/courses', label: 'Courses' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' }
+];
+const contacts = [
+  { href: '/contact', label: 'Send a note' },
+  { href: `mailto:${email}`, label: email },
+  ...(phone ? [{ href: siteContentService.telHref(phone), label: phone }] : []),
+  ...socialLinks.map(({ url, label }) => ({ href: url, label }))
+];
+const columns = [
+  { label: 'Pages', links: pages },
+  { label: 'Contact', links: contacts }
+];
+---
+
+<footer class="relative border-t border-foreground/15 bg-muted">
+  <Container class="grid gap-10 py-14 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr]">
+    <Image
+      src={logoFull}
+      alt={globalConstants.siteName}
+      class="h-9 w-auto self-start sm:max-md:col-span-2"
+    />
+    {
+      columns.map(({ label, links }) => (
+        <nav aria-label={label} class="flex flex-col gap-4">
+          <Label>{label}</Label>
+          <ul class="flex flex-col gap-1">
+            {links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="inline-block py-1 font-display text-lg text-foreground/90 underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-snap) ease-soft hover:text-primary hover:decoration-primary"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </Container>
+  <Container class="pb-8">
+    <p class="border-t border-foreground/15 pt-6 font-display text-sm text-foreground/75">
+      &copy; {new Date().getFullYear()} {globalConstants.siteName}
+    </p>
+  </Container>
+</footer>

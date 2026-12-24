@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import CourseInfoCard from './CourseInfoCard.astro';
+import DimensionLine from '../ui/DimensionLine.astro';
+import Heading from '../ui/Heading.astro';
+import Markdown from '../ui/Markdown.astro';
+import Section from '../ui/Section.astro';
+
+/**
+ * The editor's sections of a course as full-width bands in alternating tones, each opened by a
+ * dimension line that draws across. The notebook card sits beside the first one. A course with
+ * no sections gets a single band that says how to ask for the details.
+ */
+interface Props {
+  sections: CollectionEntry<'courses'>['data']['sections'];
+  inquiryHref: string;
+}
+
+const { sections, inquiryHref } = Astro.props;
+const bands =
+  sections.length > 0
+    ? sections
+    : [
+        {
+          title: 'Details on request',
+          body: "The outline for this course isn't posted here yet. Send a note about what you work on now and what you need from the training, and the reply will cover what the course includes, when it runs, and what it costs."
+        }
+      ];
+---
+
+{
+  bands.map(({ title, body }, index) => (
+    <Section tone={index % 2 === 0 ? 'muted' : 'base'} class="pt-0 lg:pt-0 lg:pb-20">
+      <DimensionLine class="mb-10 -translate-y-1/2 lg:mb-14" />
+      <div
+        class:list={[
+          index === 0 && 'grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-20'
+        ]}
+      >
+        <div>
+          <Heading size="lg">{title}</Heading>
+          <Markdown source={body} columns={index > 0} class="mt-6 lg:mt-7" />
+        </div>
+        {index === 0 && <CourseInfoCard href={inquiryHref} />}
+      </div>
+    </Section>
+  ))
+}
