@@ -1,0 +1,24 @@
+---
+/**
+ * Inline link in Public Sans for navigation and contact details that sit outside running
+ * prose.
+ */
+interface Props {
+  href: string;
+  rel?: string;
+  class?: string;
+}
+
+const { href, rel, class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  rel={rel}
+  class:list={[
+    'font-display underline decoration-foreground/25 underline-offset-4 transition-colors duration-(--duration-snap) ease-soft hover:text-primary hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
+    className
+  ]}
+>
+  <slot />
+</a>

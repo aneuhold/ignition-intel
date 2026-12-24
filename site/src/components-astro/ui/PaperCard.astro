@@ -1,0 +1,20 @@
+---
+/**
+ * A sheet of ruled notebook paper on slate: dark ink, a rust margin rule, and a soft shadow.
+ * Set text at `leading-7` so it sits on the lines.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+  class:list={[
+    'relative bg-foreground bg-ruled pl-14 text-primary-foreground shadow-[0_14px_24px_-10px_rgb(0_0_0/0.55)] before:absolute before:inset-y-0 before:left-10 before:w-px before:bg-accent/60',
+    className
+  ]}
+>
+  <slot />
+</div>

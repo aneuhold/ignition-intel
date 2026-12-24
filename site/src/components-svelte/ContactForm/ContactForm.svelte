@@ -4,12 +4,24 @@
   ignition-contact Worker. Includes a hidden honeypot the worker checks server-
   side. All logic (Turnstile lifecycle, fetch, response interpretation) lives
   in `ContactForm.service.ts`; this file owns state and markup.
+
+  Opened with `?course=<slug>` for one of `courses`, the form names that
+  course and starts the message with a note about it, which the visitor can
+  edit. The page is static, so the query string is read after mount.
 -->
 <script lang="ts">
-  import contactFormService from './ContactForm.service';
+  import { onMount } from 'svelte';
+  import contactFormService, { type ContactFormCourse } from './ContactForm.service';
   import { contactFormConstants } from './contactFormConstants';
 
   type Status = 'idle' | 'submitting' | 'success' | 'error';
+
+  interface Props {
+    /** Courses the form can be opened about via `?course=<slug>`. */
+    courses?: ContactFormCourse[];
+  }
+
+  const { courses = [] }: Props = $props();
 
   let name = $state('');
   let email = $state('');
@@ -20,6 +32,14 @@
   let errorMessage = $state('');
   let turnstileEl = $state<HTMLDivElement | null>(null);
   let widgetId: string | null = null;
+  let course = $state<ContactFormCourse | null>(null);
+
+  onMount(() => {
+    const prefill = contactFormService.coursePrefill(window.location.search, courses);
+    if (!prefill) return;
+    course = prefill.course;
+    message = prefill.message;
+  });
 
   const canSubmit = $derived(
     status !== 'submitting' &&
@@ -104,16 +124,25 @@
   {#if status === 'success'}
     <p
       data-testid="contact-form-success"
-      class="rounded-md border border-foreground/10 bg-foreground/5 p-4 text-foreground"
+      class="border-l border-primary pl-5 text-lg text-foreground"
     >
       {contactFormConstants.successMessage}
     </p>
   {:else}
     <form class="flex flex-col gap-5" onsubmit={handleSubmit} novalidate>
+      {#if course}
+        <p
+          data-testid="contact-form-course"
+          class="flex flex-wrap items-baseline gap-x-3 border-b border-foreground/20 pb-5 font-display text-lg"
+        >
+          <span class="text-primary">
+            {contactFormConstants.courseReferenceLabel}
+          </span>
+          <span class="font-semibold text-foreground">{course.title}</span>
+        </p>
+      {/if}
       <label class="flex flex-col gap-2">
-        <span class="font-display text-sm uppercase tracking-[0.18em] text-foreground/70">
-          Name
-        </span>
+        <span class="font-display text-base font-semibold text-foreground"> Name </span>
         <input
           data-testid="contact-form-name"
           type="text"
@@ -122,14 +151,12 @@
           maxlength={contactFormConstants.maxNameLength}
           autocomplete="name"
           bind:value={name}
-          class="rounded-md border border-foreground/15 bg-background px-3 py-2 text-foreground transition-colors duration-snap ease-soft focus:border-primary focus:outline-none"
+          class="border border-foreground/50 bg-background px-3 py-2.5 text-lg text-foreground transition-colors duration-(--duration-snap) ease-soft focus:border-primary focus:outline-1 focus:outline-primary"
         />
       </label>
 
       <label class="flex flex-col gap-2">
-        <span class="font-display text-sm uppercase tracking-[0.18em] text-foreground/70">
-          Email
-        </span>
+        <span class="font-display text-base font-semibold text-foreground"> Email </span>
         <input
           data-testid="contact-form-email"
           type="email"
@@ -138,14 +165,12 @@
           maxlength={contactFormConstants.maxEmailLength}
           autocomplete="email"
           bind:value={email}
-          class="rounded-md border border-foreground/15 bg-background px-3 py-2 text-foreground transition-colors duration-snap ease-soft focus:border-primary focus:outline-none"
+          class="border border-foreground/50 bg-background px-3 py-2.5 text-lg text-foreground transition-colors duration-(--duration-snap) ease-soft focus:border-primary focus:outline-1 focus:outline-primary"
         />
       </label>
 
       <label class="flex flex-col gap-2">
-        <span class="font-display text-sm uppercase tracking-[0.18em] text-foreground/70">
-          Message
-        </span>
+        <span class="font-display text-base font-semibold text-foreground"> Message </span>
         <textarea
           data-testid="contact-form-message"
           name="message"
@@ -153,7 +178,7 @@
           rows={contactFormConstants.textareaRows}
           maxlength={contactFormConstants.maxMessageLength}
           bind:value={message}
-          class="rounded-md border border-foreground/15 bg-background px-3 py-2 text-foreground transition-colors duration-snap ease-soft focus:border-primary focus:outline-none"
+          class="border border-foreground/50 bg-background px-3 py-2.5 text-lg text-foreground transition-colors duration-(--duration-snap) ease-soft focus:border-primary focus:outline-1 focus:outline-primary"
         ></textarea>
       </label>
 
@@ -172,7 +197,11 @@
       <div bind:this={turnstileEl} data-testid="contact-form-turnstile"></div>
 
       {#if status === 'error'}
-        <p data-testid="contact-form-error" role="alert" class="text-sm text-red-600">
+        <p
+          data-testid="contact-form-error"
+          role="alert"
+          class="border-l-2 border-accent pl-4 text-base text-foreground"
+        >
           {errorMessage}
         </p>
       {/if}
@@ -181,7 +210,7 @@
         data-testid="contact-form-submit"
         type="submit"
         disabled={!canSubmit}
-        class="inline-flex items-center justify-center self-start rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground transition-colors duration-snap ease-soft hover:bg-primary/90 disabled:opacity-50"
+        class="inline-flex min-h-12 cursor-pointer items-center justify-center self-start bg-primary px-5 py-3 font-display text-base font-semibold text-primary-foreground transition-colors duration-(--duration-snap) ease-soft hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
       >
         {status === 'submitting'
           ? contactFormConstants.submitBusyLabel

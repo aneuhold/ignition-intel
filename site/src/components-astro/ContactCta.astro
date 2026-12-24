@@ -1,0 +1,40 @@
+---
+import Button from './ui/Button.astro';
+import Eyebrow from './ui/Eyebrow.astro';
+import Heading from './ui/Heading.astro';
+import MarginGrid from './ui/MarginGrid.astro';
+import Section from './ui/Section.astro';
+import TickRule from './ui/TickRule.astro';
+
+/**
+ * Closing call to action that links to the contact page.
+ */
+interface Props {
+  /** Number printed before the section label, on pages whose sections are numbered. */
+  index?: number;
+  heading?: string;
+  body?: string;
+}
+
+const {
+  index,
+  heading = 'Ask about a course.',
+  body = 'Dates, locations, bringing a class to an agency, or whether a course is the right fit.'
+} = Astro.props;
+---
+
+<Section labelledby="contact-cta-heading" class="pt-0 sm:pt-0">
+  <TickRule />
+  <MarginGrid class="reveal mt-10">
+    <Eyebrow slot="margin" index={index}>
+      Contact
+    </Eyebrow>
+    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
+      <div class="flex flex-col gap-3">
+        <Heading id="contact-cta-heading">{heading}</Heading>
+        <p class="max-w-xl text-lg leading-relaxed text-foreground/85">{body}</p>
+      </div>
+      <Button href="/contact">Send a note</Button>
+    </div>
+  </MarginGrid>
+</Section>

@@ -1,13 +1,21 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import CourseHeader from '$components-astro/course/CourseHeader.astro';
+import CourseInquiryCard from '$components-astro/course/CourseInquiryCard.astro';
+import CoursePager from '$components-astro/course/CoursePager.astro';
+import CourseSections from '$components-astro/course/CourseSections.astro';
+import Container from '$components-astro/ui/Container.astro';
+import Eyebrow from '$components-astro/ui/Eyebrow.astro';
+import MarginGrid from '$components-astro/ui/MarginGrid.astro';
+import ScenePhoto from '$components-astro/ui/ScenePhoto.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import siteContentService from '$util/SiteContent.service';
 import youTubeService from '$util/YouTube.service';
 
 interface Props {
-  course: CollectionEntry<'courses'>;
+  courses: CollectionEntry<'courses'>[];
+  index: number;
 }
 
 /**
@@ -15,27 +23,53 @@ interface Props {
  */
 export const getStaticPaths: GetStaticPaths = async () => {
   const courses = await siteContentService.courses();
-  return courses.map((course) => ({ params: { slug: course.id }, props: { course } }));
+  return courses.map((course, index) => ({
+    params: { slug: course.id },
+    props: { courses, index }
+  }));
 };
 
-const { course } = Astro.props;
+const { courses, index } = Astro.props;
+const course = courses[index];
 const { title, description, videoUrl } = course.data;
-const { Content } = await render(course);
+const number = siteContentService.courseNumber(index);
 ---
 
 <BaseLayout title={`${title} | Ignition Intel Courses`} description={description}>
-  <main>
-    <h1>{title}</h1>
-    <p>{description}</p>
-    <iframe
-      src={youTubeService.convertToEmbedUrl(videoUrl)}
-      title={`${title} video`}
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen
-      loading="lazy"
-      class="aspect-video w-full"
-    ></iframe>
-    <Content />
-  </main>
+  <article class="isolate">
+    <CourseHeader title={title} number={number} />
+    <Container width="wide">
+      <ScenePhoto figure="Fig. 1" caption="Course overview video" aspect="video">
+        <iframe
+          src={youTubeService.convertToEmbedUrl(videoUrl)}
+          title={`${title} video`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+          class="absolute inset-0 h-full w-full"
+        ></iframe>
+      </ScenePhoto>
+    </Container>
+
+    <Container class="grid gap-x-16 pt-14 pb-20 sm:pt-20 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <MarginGrid>
+        <Eyebrow slot="margin">Summary</Eyebrow>
+        <p class="text-xl leading-relaxed text-pretty sm:text-2xl sm:leading-relaxed">
+          {description}
+        </p>
+      </MarginGrid>
+      <!-- Between the summary and the sections in the source, so on small screens the call to
+           action comes before the long read. -->
+      <aside class="mt-12 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start">
+        <CourseInquiryCard slug={course.id} number={number} />
+      </aside>
+      <div class="min-w-0">
+        <CourseSections course={course} />
+      </div>
+    </Container>
+  </article>
+
+  <Container class="pb-20 sm:pb-28">
+    <CoursePager courses={courses} index={index} />
+  </Container>
 </BaseLayout>

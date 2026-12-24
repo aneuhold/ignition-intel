@@ -1,0 +1,41 @@
+---
+import Container from '../ui/Container.astro';
+import Heading from '../ui/Heading.astro';
+import TextLink from '../ui/TextLink.astro';
+
+/**
+ * Title band of a course page: the course title over a rust glow, with the course number
+ * outlined large behind it. The glow and the number sit at `-z-10` and run on behind whatever
+ * follows, so the enclosing element needs its own stacking context (`isolate`).
+ */
+interface Props {
+  title: string;
+  /** Padded course number, e.g. `03`. */
+  number: string;
+}
+
+const { title, number } = Astro.props;
+---
+
+<header class="relative">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem] lg:h-[46rem] bg-[radial-gradient(ellipse_65%_50%_at_84%_44%,color-mix(in_oklch,var(--color-accent)_40%,transparent),transparent)]"
+  ></div>
+  <Container class="relative py-10 sm:py-14">
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute right-5 bottom-0 -z-10 translate-y-[0.2em] font-display text-[7rem] leading-none font-semibold tracking-tighter text-transparent tabular-nums [-webkit-text-stroke:1px_color-mix(in_oklch,var(--color-primary)_32%,transparent)] sm:right-8 sm:text-[15rem] sm:[-webkit-text-stroke-color:color-mix(in_oklch,var(--color-primary)_45%,transparent)]"
+    >
+      {number}
+    </span>
+    <p class="flex items-baseline gap-3 font-display text-base text-foreground/80">
+      <TextLink href="/courses">Courses</TextLink>
+      <span aria-hidden="true">/</span>
+      <span class="font-semibold text-primary tabular-nums">Course {number}</span>
+    </p>
+    <Heading level={1} size="page" class="mt-4 max-w-[22ch] lg:text-5xl">
+      {title}
+    </Heading>
+  </Container>
+</header>

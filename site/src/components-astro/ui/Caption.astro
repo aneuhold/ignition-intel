@@ -1,0 +1,16 @@
+---
+/**
+ * Report caption text: a gold label such as `Fig. 1` followed by what it shows. Place it
+ * inside a `figcaption` or beside the table it names.
+ */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<span class="font-display text-sm leading-snug text-foreground/75">
+  <span class="mr-1.5 font-semibold text-primary">{label}</span>
+  <slot />
+</span>

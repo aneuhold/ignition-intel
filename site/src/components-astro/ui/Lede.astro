@@ -1,0 +1,19 @@
+---
+/**
+ * The paragraph that follows a heading and introduces a page or section.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<p
+  class:list={[
+    'max-w-2xl text-lg leading-relaxed text-pretty text-foreground/85 sm:text-xl',
+    className
+  ]}
+>
+  <slot />
+</p>

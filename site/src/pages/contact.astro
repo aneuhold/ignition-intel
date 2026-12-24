@@ -1,10 +1,18 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '$components-svelte/ContactForm';
+import ContactLinks from '$components-astro/ContactLinks.astro';
+import Eyebrow from '$components-astro/ui/Eyebrow.astro';
+import Heading from '$components-astro/ui/Heading.astro';
+import Lede from '$components-astro/ui/Lede.astro';
+import Section from '$components-astro/ui/Section.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import siteContentService from '$util/SiteContent.service';
 
-const { phone, email, note } = (await siteContentService.contact()).data;
-const telHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
+const { note } = (await siteContentService.contact()).data;
+const courses = (await siteContentService.courses()).map(({ id, data }) => ({
+  slug: id,
+  title: data.title
+}));
 ---
 
 <BaseLayout
@@ -12,13 +20,23 @@ const telHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
   description="Get in touch with Ignition Intel about fire and arson investigation courses and training. Send a note through the contact form."
 >
   <link slot="head" rel="preconnect" href="https://challenges.cloudflare.com" />
-  <main>
-    <h1>Get in touch.</h1>
-    <address>
-      {phone && <a href={telHref}>{phone}</a>}
-      <a href={`mailto:${email}`}>{email}</a>
-    </address>
-    <p>{note}</p>
-    <ContactForm client:idle />
-  </main>
+  <Section class="flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-[radial-gradient(ellipse_55%_65%_at_12%_112%,color-mix(in_oklch,var(--color-accent)_30%,transparent),transparent_70%)] sm:py-20">
+    <div class="grid gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+      <div class="flex flex-col gap-6">
+        <Eyebrow>Contact</Eyebrow>
+        <Heading level={1} size="page">
+          Ask about a course.
+        </Heading>
+        <Lede class="max-w-md">{note}</Lede>
+        <address class="mt-2 border-t border-foreground/20 pt-6 text-lg not-italic">
+          <ul class="flex flex-col gap-2.5">
+            <ContactLinks />
+          </ul>
+        </address>
+      </div>
+      <div class="border border-foreground/20 bg-muted p-6 sm:p-9">
+        <ContactForm client:load courses={courses} />
+      </div>
+    </div>
+  </Section>
 </BaseLayout>

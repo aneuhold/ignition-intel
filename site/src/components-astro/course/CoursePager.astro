@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import siteContentService from '$util/SiteContent.service';
+
+/**
+ * Links to the courses before and after this one in display order.
+ */
+interface Props {
+  courses: CollectionEntry<'courses'>[];
+  /** The current course's 0-based position in display order. */
+  index: number;
+}
+
+const { courses, index } = Astro.props;
+const neighbors = [
+  { label: 'Previous course', index: index - 1 },
+  { label: 'Next course', index: index + 1 }
+].flatMap(({ label, index: at }) => {
+  const course = at >= 0 ? courses.at(at) : undefined;
+  return course ? [{ label, course, number: siteContentService.courseNumber(at) }] : [];
+});
+---
+
+{neighbors.length > 0 && (
+  <nav aria-label="Other courses" class="grid border-y border-foreground/20 sm:grid-cols-2">
+    {neighbors.map(({ label, course, number }) => (
+      <a
+        href={`/courses/${course.id}`}
+        class="group flex flex-col gap-1.5 border-foreground/20 py-6 not-first:border-t focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-6 sm:not-first:border-t-0 sm:not-first:border-l"
+      >
+        <span class="font-display text-sm text-foreground/75">{label}</span>
+        <span class="font-display text-lg leading-snug font-semibold transition-colors duration-(--duration-snap) ease-soft group-hover:text-primary">
+          <span class="mr-2 text-primary tabular-nums">{number}</span>
+          {course.data.title}
+        </span>
+      </a>
+    ))}
+  </nav>
+)}

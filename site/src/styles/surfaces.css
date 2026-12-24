@@ -1,0 +1,70 @@
+/* Measuring marks and paper surfaces as Tailwind utilities, drawn only from the tokens in
+   tokens.css so a color change there carries through. Every one is a static background or
+   shape (no mask, filter, or blend mode), so pages stay cheap to paint on phones.
+   All measuring marks share one unit: a long tick every 40px, the "centimetre" that
+   ui/Ruler.astro numbers.
+   Expand when needed: add a utility only when the same multi-stop gradient or shape appears
+   in more than one place; one-offs stay as arbitrary values in markup. */
+
+/* Fine measuring rule: a hairline with a short tick every 8px and a long one every 40px. */
+@utility rule-ticks {
+  --tick: color-mix(in oklab, var(--color-foreground) 38%, transparent);
+  height: 0.625rem;
+  border-top: 1px solid var(--tick);
+  background-image:
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 8px);
+  background-size:
+    100% 0.625rem,
+    100% 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+/* The L-shaped photo scale of ui/ScenePhoto.astro for a bare <img>, such as one inside
+   rendered markdown: a stone border with ticks along the left and bottom edges. */
+@utility photo-scale {
+  --tick: var(--color-primary-foreground);
+  padding: 0.5rem 0.5rem 1.75rem 1.75rem;
+  background-color: var(--color-foreground);
+  background-image:
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(to top, var(--tick) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(to top, var(--tick) 0 1px, transparent 1px 4px);
+  background-size:
+    calc(100% - 2.25rem) 0.625rem,
+    calc(100% - 2.25rem) 0.25rem,
+    0.625rem calc(100% - 2.25rem),
+    0.25rem calc(100% - 2.25rem);
+  background-position:
+    left 1.75rem bottom 1.125rem,
+    left 1.75rem bottom 1.5rem,
+    left 1.125rem top 0.5rem,
+    left 1.5rem top 0.5rem;
+  background-repeat: no-repeat;
+}
+
+/* Ruled notebook lines in faint ink, for paper (bg-foreground). Line spacing matches
+   leading-7, so text set at that leading sits on the lines. */
+@utility bg-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.75rem - 1px),
+    color-mix(in oklab, var(--color-primary-foreground) 14%, transparent) calc(1.75rem - 1px)
+      1.75rem
+  );
+}
+
+/* Diagonal hatch for empty photo frames on slate. */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--color-foreground) 7%, transparent) 0 1px,
+    transparent 1px 11px
+  );
+}
+
+/* Evidence tag silhouette: a rectangle with chamfered top corners. */
+@utility shape-tag {
+  clip-path: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%, 0 1.5rem);
+}

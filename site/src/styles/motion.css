@@ -1,95 +1,89 @@
-/* Motion — 3 durations, 1 easing, named animations.
-   Tailwind generates duration-snap, duration-glide, duration-slow, ease-soft,
-   animate-fade-up, animate-fade-in.
-   The two-duration rule still applies for interactive bits (snap for hovers,
-   glide for transitions); --duration-slow exists only for the hero fade-in
-   so the photo doesn't visibly shift on first paint.
-   Expand when needed:
-     - Additional easings (--ease-bounce) for a different feel.
-     - Additional named animations (--animate-slide-up) per pattern. */
-@theme {
+/* Motion: 4 durations, 2 easings, and two scroll-driven entrances.
+   Tailwind generates ease-soft and ease-sweep. It has no duration namespace, so transitions
+   use the variable form: duration-(--duration-snap). GSAP reads the same tokens at runtime
+   (src/util/motion/MotionTokens.service.ts), so a change here retunes both; `static` makes
+   Tailwind emit every variable even when no utility uses it.
+   Snap is for hovers and glide for transitions. Slow and cinema belong to the home hero and
+   its opening.
+   Everywhere outside the home hero and the scene diagram, the only entrances are `.reveal`
+   (a small fade) and `.draw` (a rule drawn left to right). Both are plain CSS.
+   Expand when needed: add an easing or a named animation only for a new kind of movement. */
+@theme static {
   --duration-snap: 150ms;
   --duration-glide: 400ms;
   --duration-slow: 700ms;
+  --duration-cinema: 1200ms;
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-fade-up: fade-up var(--duration-glide) var(--ease-soft) both;
-  --animate-fade-in: fade-in var(--duration-slow) var(--ease-soft) both;
-  --animate-slide-in-left: slide-in-left var(--duration-glide) var(--ease-soft) both;
-  --animate-slide-in-right: slide-in-right var(--duration-glide) var(--ease-soft) both;
+  /* Symmetric in-out, for things that travel across the screen. */
+  --ease-sweep: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@keyframes fade-up {
+@keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(8rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0.75rem);
   }
 }
 
-@keyframes fade-in {
+@keyframes draw {
   from {
-    opacity: 0;
+    clip-path: inset(0 100% 0 0);
   }
   to {
-    opacity: 1;
+    clip-path: inset(0);
   }
 }
 
-@keyframes slide-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-8rem);
+/* Scroll-driven entrances, tied to the first few rem an element travels into the viewport.
+   Browsers without scroll timelines, and visitors who prefer reduced motion, see the
+   finished state. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal var(--ease-soft) both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 9rem;
+    }
+
+    .draw {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 16rem;
+    }
   }
+}
+
+/* Starting states for the home hero, which GSAP animates. An inline script in BaseLayout
+   sets html[data-motion] only when the visitor has no reduced-motion preference, so without
+   JS (or with reduced motion) these rules are inert. The failsafe animations un-hide the
+   content if the GSAP bundle never runs. */
+@keyframes hero-failsafe {
   to {
-    opacity: 1;
-    transform: translateX(0);
+    visibility: visible;
   }
 }
 
-@keyframes slide-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(8rem);
-  }
+@keyframes intro-failsafe {
   to {
-    opacity: 1;
-    transform: translateX(0);
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
-/* Scroll-driven reveal. CSS-only with @supports so unsupported browsers
-   (e.g. Firefox without the flag) see content fully visible, un-animated. */
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: var(--animate-fade-up);
-    animation-timeline: view();
-    animation-range: entry 0% entry 100%;
-  }
-  .reveal-left {
-    animation: var(--animate-slide-in-left);
-    animation-timeline: view();
-    animation-range: entry 0% entry 100%;
-  }
-  .reveal-right {
-    animation: var(--animate-slide-in-right);
-    animation-timeline: view();
-    animation-range: entry 0% entry 100%;
-  }
+html[data-motion] :is([data-hero-title], [data-hero-fade]) {
+  visibility: hidden;
+  animation: hero-failsafe 0s 2.5s forwards;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .reveal-left,
-  .reveal-right {
-    animation: none;
-  }
+/* The opening shows only when the inline script marks this visit as the first page of the
+   session. */
+html[data-intro] [data-intro-overlay] {
+  display: grid;
+  animation: intro-failsafe var(--duration-glide) 4s forwards;
 }
 
-/* Root crossfade for Astro view transitions; consumes motion tokens so a token
-   swap retunes the transition. */
+/* Root crossfade for Astro view transitions; consumes motion tokens so a token swap retunes
+   the transition. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--duration-glide);
