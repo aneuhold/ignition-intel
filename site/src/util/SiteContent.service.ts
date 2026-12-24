@@ -10,14 +10,14 @@ import { getCollection, getEntry } from 'astro:content';
  */
 class SiteContentService {
   /**
-   * Home-page content: hero title, tagline, and optional hero image.
+   * Home-page content: hero title and tagline.
    */
   async home(): Promise<CollectionEntry<'home'>> {
     return this.#required(await getEntry('home', 'home'), 'home');
   }
 
   /**
-   * About-page heading and markdown body.
+   * About-page heading, optional photo, quick facts, and markdown body.
    */
   async about(): Promise<CollectionEntry<'about'>> {
     return this.#required(await getEntry('about', 'about'), 'about');
@@ -65,6 +65,16 @@ class SiteContentService {
       if (createdDiff !== 0) return createdDiff;
       return a.id.localeCompare(b.id);
     });
+  }
+
+  /**
+   * The number shown for a course, e.g. `03`: its 1-based place in display order, padded to
+   * two digits.
+   *
+   * @param index The course's 0-based position in {@link courses}
+   */
+  courseNumber(index: number): string {
+    return String(index + 1).padStart(2, '0');
   }
 
   /**

@@ -1,0 +1,42 @@
+---
+/**
+ * Heading in Public Sans. `level` sets the element and `size` sets the scale, so document
+ * outline and visual weight can differ. `display` is for the home headline only; other page
+ * headings use `page`.
+ */
+interface Props {
+  level?: 1 | 2 | 3;
+  size?: 'display' | 'page' | 'section' | 'item';
+  id?: string;
+  class?: string;
+  /** Marks the heading for the hero's line-by-line entrance. */
+  'data-hero-title'?: boolean;
+}
+
+const {
+  level = 2,
+  size = 'section',
+  id,
+  class: className,
+  'data-hero-title': heroTitle
+} = Astro.props;
+const Tag = `h${level}` as const;
+const sizeClasses = {
+  display: 'text-4xl leading-[1.08] sm:text-5xl lg:text-6xl',
+  page: 'text-3xl leading-tight sm:text-4xl',
+  section: 'text-2xl leading-tight sm:text-3xl',
+  item: 'text-xl leading-snug'
+};
+---
+
+<Tag
+  id={id}
+  data-hero-title={heroTitle}
+  class:list={[
+    'font-display font-semibold tracking-tight text-balance',
+    sizeClasses[size],
+    className
+  ]}
+>
+  <slot />
+</Tag>

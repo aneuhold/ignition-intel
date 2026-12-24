@@ -1,0 +1,13 @@
+---
+/**
+ * A fine measuring rule that separates two parts of a page. It draws in from the left as it
+ * scrolls into view.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div aria-hidden="true" class:list={['rule-ticks draw', className]}></div>

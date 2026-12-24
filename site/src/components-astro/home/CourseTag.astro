@@ -1,0 +1,83 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Stamp from './Stamp.astro';
+import Heading from '../ui/Heading.astro';
+import siteContentService from '$util/SiteContent.service';
+
+/**
+ * A course as a paper evidence tag hanging from a string: number, title, short description,
+ * and the course's optional stamp. The whole tag links to the course page. Tags rest at a
+ * slight tilt that alternates by position and straighten on hover.
+ */
+interface Props {
+  course: CollectionEntry<'courses'>;
+  /** The course's 0-based position in display order; drives its number and tilt. */
+  index: number;
+}
+
+const { course, index } = Astro.props;
+const { title, description, stamp } = course.data;
+const tilts = ['rotate-[-0.9deg]', 'rotate-[0.6deg]', 'rotate-[-0.4deg]'];
+const fieldLabelClasses = 'font-display text-xs font-semibold text-primary-foreground/80';
+---
+
+<article
+  class:list={[
+    'group relative flex h-full flex-col pt-12 transition-[rotate,translate] duration-(--duration-glide) ease-soft focus-within:rotate-0 hover:-translate-y-1 hover:rotate-0 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary',
+    tilts[index % tilts.length]
+  ]}
+>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 96 76"
+    fill="none"
+    class="pointer-events-none absolute top-0 left-1/2 z-10 h-19 w-24 -translate-x-px text-foreground/60"
+  >
+    <path
+      d="M1 76C3 50 24 26 62 0M1 76C9 54 38 34 88 8"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+    ></path>
+  </svg>
+  <!-- The clip-path would cut off a shadow on the tag itself, so a plain box below the
+       chamfered corners casts it. -->
+  <span
+    aria-hidden="true"
+    class="absolute inset-x-0 top-[4.5rem] bottom-0 shadow-[0_14px_18px_-8px_rgb(0_0_0/0.55)]"
+  ></span>
+  <div class="relative flex flex-1 flex-col bg-foreground px-6 pt-14 pb-6 text-primary-foreground shape-tag">
+    <span
+      aria-hidden="true"
+      class="absolute top-7 left-1/2 size-7 -translate-1/2 rounded-full border-[3px] border-primary/70"
+    ></span>
+    <span
+      aria-hidden="true"
+      class="absolute top-7 left-1/2 size-4 -translate-1/2 rounded-full bg-primary-foreground shadow-[inset_0_1px_2px_rgb(0_0_0/0.7)]"
+    ></span>
+    <div class="flex items-baseline justify-between gap-3 border-b border-dashed border-primary-foreground/35 pb-3 font-display text-sm font-semibold">
+      <span class="text-accent-ink">Evidence</span>
+      <span class="tabular-nums">No. {siteContentService.courseNumber(index)}</span>
+    </div>
+    <p class:list={[fieldLabelClasses, 'mt-4']}>Item</p>
+    <Heading level={3} size="item" class="mt-1">
+      <a
+        href={`/courses/${course.id}`}
+        class="after:absolute after:inset-0 focus-visible:outline-none"
+      >
+        {title}
+      </a>
+    </Heading>
+    <p class:list={[fieldLabelClasses, 'mt-4']}>Notes</p>
+    <p class="mt-1 bg-ruled leading-7">{description}</p>
+    <div class="mt-auto flex min-h-16 items-end justify-between gap-4 pt-6">
+      <span
+        aria-hidden="true"
+        class="font-display text-sm font-semibold whitespace-nowrap text-accent-ink underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-(--duration-snap) ease-soft group-hover:decoration-accent-ink"
+      >
+        Open file &rarr;
+      </span>
+      {stamp && <Stamp label={stamp} class="-mr-2 mb-1" />}
+    </div>
+  </div>
+</article>

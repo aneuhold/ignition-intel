@@ -179,10 +179,11 @@ A `widget: image` field holds a URL, not a file, so adding a photo is two moves:
 
    It uploads each image and prints the public URL of each — the same value Sveltia would store.
 
-2. For each URL, set the image field of the entry that should show it. For the home hero image that's `site/src/content/home.json`:
+2. For each URL, set the image field of the entry that should show it. For the About photo that's the frontmatter of `site/src/content/about.md`:
 
-   ```json
-   { "heroImage": "https://media.ignitionintel.aneuhold.dev/<key>.jpg", "heroImageAlt": "..." }
+   ```yaml
+   photo: https://media.ignitionintel.aneuhold.dev/<key>.jpg
+   photoAlt: ...
    ```
 
 The object must be in R2 before `pnpm build:site` runs, since Astro fetches it to optimize (see Step 5).

@@ -1,0 +1,79 @@
+---
+import LogoMark from './LogoMark.astro';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+import Heading from '../ui/Heading.astro';
+
+/**
+ * Home hero: headline and supporting line, two calls to action, and the flame mark over a
+ * field of rising embers, closed by a measuring rule along the bottom edge.
+ */
+interface Props {
+  title: string;
+  tagline?: string;
+}
+
+const { title, tagline } = Astro.props;
+---
+
+<section data-home-hero class="relative isolate overflow-hidden">
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_74%_115%,color-mix(in_oklch,var(--color-accent)_30%,transparent),transparent_70%),radial-gradient(ellipse_40%_40%_at_76%_50%,color-mix(in_oklch,var(--color-primary)_9%,transparent),transparent_70%)]"
+  ></div>
+  <canvas
+    data-ember-field
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 size-full"
+  ></canvas>
+  <Container class="grid min-h-[calc(100svh-4rem)] content-center items-center gap-10 py-16 lg:grid-cols-[1.5fr_1fr]">
+    <div class="order-2 flex flex-col gap-7 lg:order-1">
+      <Eyebrow>Fire and arson investigation training</Eyebrow>
+      <Heading level={1} size="display" class="max-w-[17ch]" data-hero-title>
+        {title}
+      </Heading>
+      {tagline && (
+        <p data-hero-fade class="max-w-xl text-lg leading-relaxed text-foreground/85 sm:text-xl">
+          {tagline}
+        </p>
+      )}
+      <div data-hero-fade class="mt-1 flex flex-wrap items-center gap-4">
+        <Button href="#courses">See the courses</Button>
+        <Button href="/contact" variant="outline">
+          Ask a question
+        </Button>
+      </div>
+    </div>
+    <div class="order-1 flex justify-start lg:order-2 lg:justify-center">
+      <div data-intro-target class="relative h-28 sm:h-40 lg:h-[min(56svh,29rem)]">
+        <div
+          data-flicker-glow
+          aria-hidden="true"
+          class="absolute inset-[-35%] -z-10 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--color-primary)_14%,transparent),transparent)]"
+        ></div>
+        <div data-flicker class="h-full">
+          <LogoMark id="hero-mark" class="h-full w-auto" />
+        </div>
+      </div>
+    </div>
+  </Container>
+  <Container class="absolute inset-x-0 bottom-0">
+    <button
+      type="button"
+      hidden
+      data-ambient-toggle
+      data-label-pause="Pause animation"
+      data-label-play="Play animation"
+      class="ml-auto block cursor-pointer py-2 font-display text-sm text-foreground/75 transition-colors duration-(--duration-snap) ease-soft hover:text-primary focus-visible:outline-2 focus-visible:outline-primary [&[hidden]]:hidden"
+    ></button>
+    <div aria-hidden="true" class="rule-ticks"></div>
+  </Container>
+</section>
+
+<script>
+  import homeHeroService from './HomeHero.service';
+  import pageMotionService from '$util/motion/PageMotion.service';
+
+  pageMotionService.bindToPage('[data-home-hero]', (hero) => homeHeroService.attach(hero));
+</script>

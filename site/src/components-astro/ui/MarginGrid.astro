@@ -1,0 +1,20 @@
+---
+/**
+ * The report layout: a narrow left margin column for a number, label, or side heading (the
+ * `margin` slot) and the content to its right. Stacks on small screens.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['grid gap-x-12 gap-y-5 lg:grid-cols-[12rem_minmax(0,1fr)]', className]}>
+  <div>
+    <slot name="margin" />
+  </div>
+  <div class="min-w-0">
+    <slot />
+  </div>
+</div>

@@ -1,0 +1,29 @@
+---
+import Caption from './ui/Caption.astro';
+
+/**
+ * Short facts as a compact ruled table with a numbered caption above it.
+ */
+interface Props {
+  /** Table label printed before the caption, e.g. `Table 1`. */
+  label: string;
+  caption: string;
+  facts: { label: string; value: string }[];
+}
+
+const { label, caption, facts } = Astro.props;
+---
+
+<div>
+  <p class="mb-2">
+    <Caption label={label}>{caption}</Caption>
+  </p>
+  <dl class="border-t border-foreground/20 font-display text-base">
+    {facts.map((fact) => (
+      <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-foreground/20 py-2">
+        <dt class="text-foreground/75">{fact.label}</dt>
+        <dd class="font-semibold">{fact.value}</dd>
+      </div>
+    ))}
+  </dl>
+</div>

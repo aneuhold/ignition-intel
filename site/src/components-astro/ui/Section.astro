@@ -1,0 +1,27 @@
+---
+import Container from './Container.astro';
+
+/**
+ * A page section with the site's vertical rhythm, wrapping its content in a `Container`.
+ */
+interface Props {
+  id?: string;
+  /** `muted` sets the section on the recessed slate panel color. */
+  tone?: 'default' | 'muted';
+  /** Id of the heading that names this section. */
+  labelledby?: string;
+  class?: string;
+}
+
+const { id, tone = 'default', labelledby, class: className } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={labelledby}
+  class:list={['scroll-mt-16 py-20 sm:py-28', tone === 'muted' && 'bg-muted', className]}
+>
+  <Container>
+    <slot />
+  </Container>
+</section>

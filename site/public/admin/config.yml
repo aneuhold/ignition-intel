@@ -48,21 +48,7 @@ collections:
               label: Tagline,
               widget: string,
               required: false,
-              hint: 'One short line shown under the title. Leave blank for none.'
-            }
-          - {
-              name: heroImage,
-              label: Hero image,
-              widget: image,
-              required: false,
-              hint: 'Large background photo at the top of the home page. Upload a wide JPG or PNG; it will be optimized automatically. Leave blank for a plain header.'
-            }
-          - {
-              name: heroImageAlt,
-              label: Hero image description,
-              widget: string,
-              required: false,
-              hint: 'Short, specific description of the hero photo, used by screen readers and search. Write what someone would see.'
+              hint: 'One or two short sentences shown under the title. Leave blank for none.'
             }
 
       - name: about
@@ -77,10 +63,44 @@ collections:
               hint: 'Heading shown above the About text.'
             }
           - {
+              name: photo,
+              label: Photo,
+              widget: image,
+              required: false,
+              hint: 'Portrait shown beside the About text. Upload a tall JPG or PNG; it will be cropped to 4:5 and optimized automatically. Leave blank to show a placeholder.'
+            }
+          - {
+              name: photoAlt,
+              label: Photo description,
+              widget: string,
+              required: false,
+              hint: 'Short, specific description of the photo, used by screen readers and search. Write what someone would see.'
+            }
+          - name: facts
+            label: Quick facts
+            label_singular: Fact
+            widget: list
+            required: false
+            summary: '{{fields.label}}: {{fields.value}}'
+            hint: 'Short plain facts shown in the table under the photo. Five works best.'
+            fields:
+              - {
+                  name: label,
+                  label: Label,
+                  widget: string,
+                  hint: 'What the fact is about, e.g. Fire service.'
+                }
+              - {
+                  name: value,
+                  label: Value,
+                  widget: string,
+                  hint: 'The fact itself, e.g. 30 years.'
+                }
+          - {
               name: body,
               label: Text,
               widget: markdown,
-              hint: 'Free-form text. Supports bold, links, headings, and inline images.'
+              hint: 'Free-form text. Use Heading 2 to start a new section. Supports bold, links, lists, and inline images.'
             }
 
       - name: contact
@@ -180,7 +200,7 @@ collections:
           name: description,
           label: Short description,
           widget: text,
-          hint: 'One or two sentences shown on the courses list and at the top of the course page.'
+          hint: 'One or two sentences shown on the home page, on the courses list, and as the summary under the video on the course page.'
         }
       - {
           name: videoUrl,
@@ -190,9 +210,30 @@ collections:
         }
       - { name: createdAt, label: Created, widget: hidden, default: '{{datetime}}' }
       - {
-          name: body,
-          label: Details,
-          widget: markdown,
+          name: stamp,
+          label: Tag stamp,
+          widget: string,
           required: false,
-          hint: 'Optional longer details: syllabus, schedule, prerequisites. Supports bold, links, headings, and inline images.'
+          hint: "One word stamped in red ink on this course's evidence tag on the home page, e.g. Undetermined. Leave blank for no stamp."
         }
+      - name: sections
+        label: Sections
+        label_singular: Section
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.title}}'
+        hint: 'The parts of the course page below the video, e.g. Who it is for, Format, Length. Add, remove, rename, or drag them into any order. They are numbered automatically. A course can have none.'
+        fields:
+          - {
+              name: title,
+              label: Section title,
+              widget: string,
+              hint: 'Shown in the left margin beside the section. Short titles look best.'
+            }
+          - {
+              name: body,
+              label: Content,
+              widget: markdown,
+              hint: 'Free-form text. Supports bold, lists, links, headings, and inline images.'
+            }

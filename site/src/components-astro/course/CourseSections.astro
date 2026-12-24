@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import Heading from '../ui/Heading.astro';
+import MarginGrid from '../ui/MarginGrid.astro';
+import Prose from '../ui/Prose.astro';
+import TickRule from '../ui/TickRule.astro';
+
+/**
+ * A course's sections as numbered report sections: a measuring rule, then the number and
+ * title in the margin column with the section's content to the right.
+ */
+interface Props {
+  course: CollectionEntry<'courses'>;
+}
+
+const { course } = Astro.props;
+const sections = await Promise.all(
+  course.data.sections.map(async ({ title, rendered }) => ({
+    title,
+    // `render()` turns an entry's rendered markdown into a component and optimizes its
+    // images, so each section is passed as the course entry with its own markdown.
+    Content: (await render({ ...course, rendered })).Content
+  }))
+);
+---
+
+{sections.map(({ title, Content }, index) => (
+  <section class="mt-14">
+    <TickRule />
+    <MarginGrid class="mt-8">
+      <div slot="margin" class="flex gap-3 lg:pt-0.5">
+        <span
+          aria-hidden="true"
+          class="font-display text-xl leading-snug font-semibold text-primary tabular-nums"
+        >
+          {index + 1}
+        </span>
+        <Heading size="item" class="min-w-0 wrap-break-word">
+          {title}
+        </Heading>
+      </div>
+      <Prose headings="sub">
+        <Content />
+      </Prose>
+    </MarginGrid>
+  </section>
+))}

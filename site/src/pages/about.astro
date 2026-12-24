@@ -1,18 +1,51 @@
 ---
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
+import ContactCta from '$components-astro/ContactCta.astro';
+import FactTable from '$components-astro/FactTable.astro';
+import Heading from '$components-astro/ui/Heading.astro';
+import Prose from '$components-astro/ui/Prose.astro';
+import ScenePhoto from '$components-astro/ui/ScenePhoto.astro';
+import Section from '$components-astro/ui/Section.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { globalConstants } from '$util/globalConstants';
 import siteContentService from '$util/SiteContent.service';
 
 const entry = await siteContentService.about();
+const { heading, photo, photoAlt = globalConstants.ownerName, facts } = entry.data;
 const { Content } = await render(entry);
 ---
 
 <BaseLayout
-  title="About Nicole Brewer | Ignition Intel"
-  description="About Ignition Intel and fire investigation instructor Nicole Brewer. Placeholder description: update before launch."
+  title={`About ${globalConstants.ownerName} | Ignition Intel`}
+  description="Nicole Brewer investigates fires and teaches the people who investigate them, using NFPA 921 and the scientific method."
 >
-  <main>
-    <h1>{entry.data.heading}</h1>
-    <Content />
-  </main>
+  <Section class="pt-14 sm:pt-20">
+    <div class="grid gap-x-20 gap-y-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-y-6">
+      <Heading level={1} size="page" class="lg:col-start-2">
+        {heading}
+      </Heading>
+      <div class="flex flex-col gap-7 max-lg:max-w-md lg:sticky lg:top-22 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
+        <ScenePhoto
+          figure="Fig. 1"
+          caption={globalConstants.ownerName}
+          placeholder={`Portrait of ${globalConstants.ownerName}`}
+          aspect="portrait"
+        >
+          {photo && (
+            <Image src={photo} alt={photoAlt} inferSize class="h-full w-full object-cover" />
+          )}
+        </ScenePhoto>
+        {facts.length > 0 && <FactTable label="Table 1" caption="Quick facts" facts={facts} />}
+      </div>
+      <Prose
+        headings="section"
+        class="max-w-2xl [&>p:first-child]:text-xl sm:[&>p:first-child]:text-2xl sm:[&>p:first-child]:leading-relaxed"
+      >
+        <Content />
+      </Prose>
+    </div>
+  </Section>
+
+  <ContactCta />
 </BaseLayout>

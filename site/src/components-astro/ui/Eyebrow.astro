@@ -1,0 +1,23 @@
+---
+/**
+ * Small gold label that names a section, with an optional report-style number before it.
+ */
+interface Props {
+  index?: number;
+  class?: string;
+}
+
+const { index, class: className } = Astro.props;
+---
+
+<p
+  class:list={[
+    'flex items-baseline gap-3 font-display text-sm font-semibold text-primary',
+    className
+  ]}
+>
+  {index !== undefined && <span class="tabular-nums">{index}</span>}
+  <span>
+    <slot />
+  </span>
+</p>

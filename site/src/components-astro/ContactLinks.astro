@@ -1,0 +1,19 @@
+---
+import TextLink from './ui/TextLink.astro';
+import siteContentService from '$util/SiteContent.service';
+
+/**
+ * The public phone number (when there is one) and email address as list items, for an
+ * enclosing list.
+ */
+const { phone, email } = (await siteContentService.contact()).data;
+---
+
+{phone && (
+  <li>
+    <TextLink href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</TextLink>
+  </li>
+)}
+<li>
+  <TextLink href={`mailto:${email}`}>{email}</TextLink>
+</li>

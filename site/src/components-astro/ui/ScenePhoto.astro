@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import logoMark from '../../assets/logo-gold.svg';
+import Caption from './Caption.astro';
+import Ruler from './Ruler.astro';
+
+/**
+ * A photo or video printed on stone with an L-shaped photo scale along its left and bottom
+ * edges and a numbered caption. With no slotted content it renders a labelled placeholder;
+ * slot an image or embed that fills its box to replace it.
+ */
+interface Props {
+  /** Figure label printed before the caption, e.g. `Fig. 1`. */
+  figure: string;
+  caption: string;
+  /** What the eventual photo shows, printed inside the empty placeholder. */
+  placeholder?: string;
+  aspect: 'portrait' | 'video';
+  class?: string;
+}
+
+const { figure, caption, placeholder, aspect, class: className } = Astro.props;
+// Rendered here rather than tested with `slots.has`, which is also true for a slot whose only
+// content is a condition that came out empty.
+const media = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+---
+
+<figure class:list={['flex flex-col gap-3', className]}>
+  <div class="grid grid-cols-[1.25rem_minmax(0,1fr)] grid-rows-[1fr_1.25rem] bg-foreground p-2 shadow-[0_14px_24px_-10px_rgb(0_0_0/0.55)] sm:p-3">
+    <Ruler orientation="vertical" class="border-r border-primary-foreground/30" />
+    <div
+      class:list={[
+        'relative overflow-hidden bg-muted',
+        aspect === 'video' ? 'aspect-video' : 'aspect-[4/5]'
+      ]}
+    >
+      {media ? (
+        <Fragment set:html={media} />
+      ) : (
+        <div class="flex h-full w-full flex-col items-center justify-center gap-3 bg-hatch p-6 text-center">
+          <Image src={logoMark} alt="" class="h-12 w-auto opacity-25" />
+          <p class="font-display text-sm font-semibold text-foreground/80">Photo placeholder</p>
+          {placeholder && <p class="max-w-xs text-sm text-foreground/75 italic">{placeholder}</p>}
+        </div>
+      )}
+    </div>
+    <span aria-hidden="true"></span>
+    <Ruler class="border-t border-primary-foreground/30" />
+  </div>
+  <figcaption>
+    <Caption label={figure}>{caption}</Caption>
+  </figcaption>
+</figure>

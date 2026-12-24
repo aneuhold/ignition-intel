@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import logoFull from '../assets/logo-full-text-gold.svg';
+import ContactLinks from './ContactLinks.astro';
+import Container from './ui/Container.astro';
+import TextLink from './ui/TextLink.astro';
+import { globalConstants } from '$util/globalConstants';
+import navigationService from '$util/Navigation.service';
+import siteContentService from '$util/SiteContent.service';
+
+/**
+ * Site-wide footer: the logo, links to the main pages, and contact details with any social
+ * links from the CMS.
+ */
+const { links: socialLinks } = (await siteContentService.socialMediaLinks()).data;
+const labelClasses = 'font-display text-sm font-semibold text-foreground/75';
+---
+
+<footer class="border-t border-foreground/15 bg-muted">
+  <Container class="grid gap-10 py-14 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr]">
+    <div class="sm:col-span-2 md:col-span-1">
+      <Image src={logoFull} alt={globalConstants.siteName} class="h-8 w-auto" />
+    </div>
+    <nav aria-label="Footer" class="flex flex-col gap-4">
+      <h2 class={labelClasses}>Pages</h2>
+      <ul class="flex flex-col gap-2.5 text-lg">
+        {navigationService.pages.map(({ href, label }) => (
+          <li>
+            <TextLink href={href}>{label}</TextLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex flex-col gap-4">
+      <h2 class={labelClasses}>Contact</h2>
+      <ul class="flex flex-col gap-2.5 text-lg">
+        <li>
+          <TextLink href="/contact">Send a note</TextLink>
+        </li>
+        <ContactLinks />
+        {socialLinks.map(({ label, url }) => (
+          <li>
+            <TextLink href={url} rel="noopener">
+              {label}
+            </TextLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Container>
+  <Container class="pb-10">
+    <p class="border-t border-foreground/15 pt-6 font-display text-sm text-foreground/75">
+      &copy; {`${new Date().getFullYear()} ${globalConstants.siteName}`}
+    </p>
+  </Container>
+</footer>

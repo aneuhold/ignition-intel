@@ -1,0 +1,33 @@
+---
+import Button from '../ui/Button.astro';
+import Heading from '../ui/Heading.astro';
+import PaperCard from '../ui/PaperCard.astro';
+
+/**
+ * Notebook page holding the "get more info about this course" call to action. The link
+ * carries the course to the contact form.
+ */
+interface Props {
+  /** The course's collection id. */
+  slug: string;
+  /** Padded course number, e.g. `03`. */
+  number: string;
+}
+
+const { slug, number } = Astro.props;
+---
+
+<PaperCard class="py-7 pr-6">
+  <p class="font-display text-sm leading-7 font-semibold text-accent-ink tabular-nums">
+    Course {number}
+  </p>
+  <Heading size="item" class="leading-7">
+    Get more info about this course
+  </Heading>
+  <p class="mt-7 leading-7">
+    Dates, location, cost, or bringing it to an agency. Send a note to ask.
+  </p>
+  <Button href={`/contact?course=${encodeURIComponent(slug)}`} variant="ink" class="mt-7 w-full">
+    Get more info
+  </Button>
+</PaperCard>
