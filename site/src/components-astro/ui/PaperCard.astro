@@ -1,0 +1,17 @@
+---
+/** A sheet of ruled notebook paper: dark ink on stone with a rust margin rule. */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+  class:list={[
+    'relative bg-foreground bg-ruled pl-14 text-primary-foreground before:absolute before:inset-y-0 before:left-10 before:w-px before:bg-accent/60',
+    className
+  ]}
+>
+  <slot />
+</div>

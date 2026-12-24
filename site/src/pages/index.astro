@@ -1,20 +1,27 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactCta from '$components-astro/ContactCta.astro';
+import CoursePlan from '$components-astro/home/CoursePlan.astro';
+import HomeScene from '$components-astro/home/HomeScene.astro';
+import { globalConstants } from '$util/globalConstants';
 import siteContentService from '$util/SiteContent.service';
 
-const { title, tagline, heroImage, heroImageAlt = '' } = (await siteContentService.home()).data;
+/** How many course tags the home page shows. With the heading they fill two rows of three. */
+const featuredCount = 5;
+
+const { title, tagline } = (await siteContentService.home()).data;
+const courses = await siteContentService.courses();
 ---
 
 <BaseLayout
-  title={`${title} | Fire & Arson Investigation Training`}
-  description="Ignition Intel offers fire and arson investigation courses and training, taught by Nicole Brewer. Placeholder description: update before launch."
+  title={`${globalConstants.siteName} | Fire & Arson Investigation Training`}
+  description="Fire and arson investigation courses built on NFPA 921 and the scientific method, for working investigators and for people just getting started."
 >
-  <main>
-    {heroImage && (
-      <Image src={heroImage} alt={heroImageAlt} inferSize loading="eager" fetchpriority="high" />
-    )}
-    <h1>{title}</h1>
-    {tagline && <p>{tagline}</p>}
-  </main>
+  <HomeScene title={title} tagline={tagline} />
+  <CoursePlan courses={courses.slice(0, featuredCount)} total={courses.length} />
+  <ContactCta
+    heading="Not sure which course fits?"
+    body="Send a note about the work you do now and what you want to get better at. You'll get a straight answer, even if that answer is none of them yet."
+    label="Send a note"
+  />
 </BaseLayout>

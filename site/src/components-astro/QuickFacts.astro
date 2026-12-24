@@ -1,0 +1,41 @@
+---
+import Label from './ui/Label.astro';
+
+/**
+ * Short facts as callouts: a line runs down from whatever sits above, and a leader line
+ * branches off it to each fact.
+ */
+interface Props {
+  facts: { label: string; value: string }[];
+}
+
+const { facts } = Astro.props;
+---
+
+<dl class="relative pl-14">
+  {
+    facts.map(({ label, value }, index) => (
+      <div class="relative pt-7">
+        <span
+          aria-hidden="true"
+          data-leader="top"
+          class:list={[
+            'absolute top-0 -left-9 w-px bg-primary/70',
+            index === facts.length - 1 ? 'h-9' : 'h-full'
+          ]}
+        />
+        <span
+          aria-hidden="true"
+          data-leader="left"
+          class="absolute top-9 -left-9 h-px w-6 bg-primary/70"
+        />
+        <span
+          aria-hidden="true"
+          class="absolute top-[2.125rem] -left-3 size-1.5 -translate-x-full rotate-45 bg-primary"
+        />
+        <Label as="dt">{label}</Label>
+        <dd class="mt-1 font-display text-lg leading-snug font-semibold">{value}</dd>
+      </div>
+    ))
+  }
+</dl>

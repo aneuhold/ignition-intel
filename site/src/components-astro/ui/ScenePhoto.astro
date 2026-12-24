@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import logoMark from '../../assets/logo-gold.svg';
+import Ruler from './Ruler.astro';
+
+/**
+ * The measuring outline every photo and video on the site sits in: a stone mount with an
+ * L-shaped photo scale along its left and bottom edges, and an optional caption. Slot an
+ * image or embed to fill it; with no slotted content it is a labeled placeholder.
+ */
+interface Props {
+  caption?: string;
+  /** What the eventual photo shows, printed inside the empty placeholder. */
+  placeholder?: string;
+  /** Fixed proportions. Omit to follow the slotted image. */
+  aspect?: 'portrait' | 'video';
+  class?: string;
+}
+
+const { caption, placeholder, aspect, class: className } = Astro.props;
+const aspectClasses = { portrait: 'aspect-[4/5]', video: 'aspect-video' };
+---
+
+<figure class:list={['flex flex-col gap-3', className]}>
+  <div class="grid grid-cols-[1.25rem_1fr] grid-rows-[1fr_1.25rem] bg-foreground p-2 sm:p-3">
+    <div class="relative">
+      <Ruler
+        orientation="vertical"
+        reveal="up"
+        class="absolute inset-0 border-r border-primary-foreground/30"
+      />
+    </div>
+    <div class:list={['relative overflow-hidden bg-muted', aspect && aspectClasses[aspect]]}>
+      {
+        Astro.slots.has('default') ? (
+          <slot />
+        ) : (
+          <div class="flex h-full w-full flex-col items-center justify-center gap-3 bg-hatch p-6 text-center">
+            <Image src={logoMark} alt="" class="h-14 w-auto opacity-30" />
+            <p class="font-display text-xs font-bold tracking-[0.18em] text-foreground/80 uppercase">
+              Photo placeholder
+            </p>
+            {placeholder && <p class="max-w-xs text-sm text-foreground/80 italic">{placeholder}</p>}
+          </div>
+        )
+      }
+    </div>
+    <span aria-hidden="true"></span>
+    <div>
+      <Ruler reveal="right" class="border-t border-primary-foreground/30" />
+    </div>
+  </div>
+  {caption && <figcaption class="font-display text-sm text-foreground/75">{caption}</figcaption>}
+</figure>

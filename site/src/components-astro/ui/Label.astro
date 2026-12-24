@@ -1,0 +1,23 @@
+---
+/**
+ * Small uppercase label: above a heading, over a column of links, or beside a value. Gold on
+ * slate, dark ink on paper surfaces.
+ */
+interface Props {
+  as?: 'p' | 'span' | 'dt' | 'h2';
+  on?: 'slate' | 'paper';
+  class?: string;
+}
+
+const { as: Tag = 'p', on = 'slate', class: className } = Astro.props;
+---
+
+<Tag
+  class:list={[
+    'font-display text-xs font-bold tracking-[0.18em] uppercase',
+    on === 'slate' ? 'text-primary' : 'text-primary-foreground/80',
+    className
+  ]}
+>
+  <slot />
+</Tag>

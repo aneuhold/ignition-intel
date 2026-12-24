@@ -10,14 +10,14 @@ import { getCollection, getEntry } from 'astro:content';
  */
 class SiteContentService {
   /**
-   * Home-page content: hero title, tagline, and optional hero image.
+   * Home-page content: hero title and tagline.
    */
   async home(): Promise<CollectionEntry<'home'>> {
     return this.#required(await getEntry('home', 'home'), 'home');
   }
 
   /**
-   * About-page heading and markdown body.
+   * About-page heading, introduction, photo, quick facts, and sections.
    */
   async about(): Promise<CollectionEntry<'about'>> {
     return this.#required(await getEntry('about', 'about'), 'about');
@@ -65,6 +65,33 @@ class SiteContentService {
       if (createdDiff !== 0) return createdDiff;
       return a.id.localeCompare(b.id);
     });
+  }
+
+  /**
+   * The two-digit number a course is known by across the site.
+   *
+   * @param index The course's 0-based position in display order
+   */
+  courseNumber(index: number): string {
+    return String(index + 1).padStart(2, '0');
+  }
+
+  /**
+   * The contact-page link that pre-fills the form for a course.
+   *
+   * @param slug The course's collection id
+   */
+  courseInquiryHref(slug: string): string {
+    return `/contact?course=${encodeURIComponent(slug)}`;
+  }
+
+  /**
+   * The `tel:` link for a phone number in any display format.
+   *
+   * @param phone Phone number as shown to visitors
+   */
+  telHref(phone: string): string {
+    return `tel:${phone.replace(/[^\d+]/g, '')}`;
   }
 
   /**

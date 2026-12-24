@@ -1,0 +1,56 @@
+---
+import Container from '../ui/Container.astro';
+import Heading from '../ui/Heading.astro';
+import Label from '../ui/Label.astro';
+
+/**
+ * Course page header: title and description with the course number outlined behind them, then
+ * the slotted media. One rust glow runs behind both.
+ */
+interface Props {
+  /** Two-digit course number. */
+  number: string;
+  title: string;
+  description: string;
+}
+
+const { number, title, description } = Astro.props;
+---
+
+<div class="relative isolate overflow-hidden bg-background bg-grid pb-16 lg:pb-24">
+  <div aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-full bg-heat lg:h-[72rem] [--heat-y:44%]">
+  </div>
+  <header class="relative">
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 420 300"
+    class="pointer-events-none absolute -top-2 right-0 -z-10 h-36 w-auto overflow-visible fill-none stroke-primary/45 sm:h-52 lg:top-auto lg:-bottom-10 lg:right-[max(1rem,calc((100vw-80rem)/2))] lg:h-88"
+    stroke-width="1.25"
+  >
+    <text
+      x="410"
+      y="280"
+      text-anchor="end"
+      class="font-display text-[340px] font-semibold tracking-tighter motion-safe:animate-draw-stroke"
+      >{number}</text
+    >
+  </svg>
+  <Container class="flex flex-col gap-5 pt-8 pb-12 sm:pt-10 lg:pt-12 lg:pb-16">
+    <a
+      href="/courses"
+      class="group mb-8 self-start py-1 font-display text-sm font-semibold text-foreground/85 transition-colors duration-(--duration-snap) ease-soft hover:text-primary lg:mb-6"
+    >
+      <span
+        aria-hidden="true"
+        class="mr-1 inline-block transition-transform duration-(--duration-snap) ease-soft group-hover:-translate-x-1"
+        >&larr;</span
+      >
+      All courses
+    </a>
+    <Label>Course {number}</Label>
+    <Heading as="h1" size="lg" class="max-w-[20ch]">{title}</Heading>
+    <p class="max-w-2xl text-lg leading-relaxed text-foreground/90 sm:text-xl">{description}</p>
+  </Container>
+  </header>
+  <slot />
+</div>

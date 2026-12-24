@@ -1,0 +1,55 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import CourseTag from './CourseTag.astro';
+import RoomPlan from './RoomPlan.astro';
+import Button from '../ui/Button.astro';
+import Heading from '../ui/Heading.astro';
+import Label from '../ui/Label.astro';
+import Section from '../ui/Section.astro';
+
+/**
+ * Courses as evidence tags placed over an enlarged scene plan. On wide screens the columns sit
+ * at different heights, so the tags read as markers on the plan; on narrow ones they are a
+ * plain grid. The heading takes the first place in the grid.
+ */
+interface Props {
+  courses: CollectionEntry<'courses'>[];
+  /** How many courses there are in all, for the link to the full list. */
+  total: number;
+}
+
+const { courses, total } = Astro.props;
+---
+
+<Section id="courses" tone="muted" labelledby="courses-heading" class="lg:pb-44">
+  <svg
+    slot="backdrop"
+    data-draw
+    aria-hidden="true"
+    viewBox="30 40 580 400"
+    preserveAspectRatio="xMidYMid slice"
+    class="absolute inset-0 -z-10 hidden size-full fill-none opacity-60 lg:block"
+    stroke-width="0.6"
+  >
+    <RoomPlan furnished={false} />
+  </svg>
+  <div class="grid items-start gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12 lg:gap-y-16">
+    <div class="flex flex-col items-start gap-5 lg:pt-20">
+      <Label>Courses</Label>
+      <Heading id="courses-heading">Pick where to start.</Heading>
+      <p class="text-lg leading-relaxed text-foreground/85">
+        Each course stands on its own, and every one ties back to NFPA 921 and NFPA 1033.
+      </p>
+      <Button href="/courses" variant="secondary" class="mt-2">All {total} courses</Button>
+    </div>
+    {
+      courses.map((course, index) => (
+        <CourseTag
+          course={course}
+          index={index}
+          class="lg:nth-[3n]:top-6 lg:nth-[3n+2]:top-24 lg:nth-[3n+1]:top-10"
+        />
+      ))
+    }
+  </div>
+</Section>

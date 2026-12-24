@@ -1,0 +1,14 @@
+---
+/** Horizontal dimension line: a gold hairline between two end ticks, drawn left to right. */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div aria-hidden="true" class:list={['relative h-3', className]}>
+  <span class="absolute inset-y-0 left-0 w-px bg-primary"></span>
+  <span data-leader="left" class="absolute inset-x-0 top-1/2 h-px bg-primary/60"></span>
+  <span data-leader="bottom" class="absolute inset-y-0 right-0 w-px bg-primary"></span>
+</div>

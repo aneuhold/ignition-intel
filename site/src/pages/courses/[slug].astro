@@ -1,13 +1,18 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactCta from '$components-astro/ContactCta.astro';
+import CourseHeader from '$components-astro/course/CourseHeader.astro';
+import CourseSections from '$components-astro/course/CourseSections.astro';
+import Container from '$components-astro/ui/Container.astro';
+import ScenePhoto from '$components-astro/ui/ScenePhoto.astro';
 import siteContentService from '$util/SiteContent.service';
 import youTubeService from '$util/YouTube.service';
 
 interface Props {
   course: CollectionEntry<'courses'>;
+  number: string;
 }
 
 /**
@@ -15,27 +20,41 @@ interface Props {
  */
 export const getStaticPaths: GetStaticPaths = async () => {
   const courses = await siteContentService.courses();
-  return courses.map((course) => ({ params: { slug: course.id }, props: { course } }));
+  return courses.map((course, index) => ({
+    params: { slug: course.id },
+    props: { course, number: siteContentService.courseNumber(index) }
+  }));
 };
 
-const { course } = Astro.props;
-const { title, description, videoUrl } = course.data;
-const { Content } = await render(course);
+const { course, number } = Astro.props;
+const { title, description, videoUrl, sections } = course.data;
+const inquiryHref = siteContentService.courseInquiryHref(course.id);
+// The closing call to action carries on from the last band, whose tone alternates.
+const ctaTone = Math.max(sections.length, 1) % 2 === 0 ? 'muted' : 'base';
 ---
 
 <BaseLayout title={`${title} | Ignition Intel Courses`} description={description}>
-  <main>
-    <h1>{title}</h1>
-    <p>{description}</p>
-    <iframe
-      src={youTubeService.convertToEmbedUrl(videoUrl)}
-      title={`${title} video`}
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen
-      loading="lazy"
-      class="aspect-video w-full"
-    ></iframe>
-    <Content />
-  </main>
+  <CourseHeader number={number} title={title} description={description}>
+    <Container wide>
+      <ScenePhoto aspect="video">
+        <iframe
+          src={youTubeService.convertToEmbedUrl(videoUrl)}
+          title={`${title} video`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+          class="absolute inset-0 h-full w-full"></iframe>
+      </ScenePhoto>
+    </Container>
+  </CourseHeader>
+
+  <CourseSections sections={sections} inquiryHref={inquiryHref} />
+
+  <ContactCta
+    tone={ctaTone}
+    heading={`Questions about ${title}?`}
+    body="Send a note and ask about dates, location, cost, or bringing the course to an agency."
+    label="Get more info about this course"
+    href={inquiryHref}
+  />
 </BaseLayout>

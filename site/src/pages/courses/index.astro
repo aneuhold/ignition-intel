@@ -1,23 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactCta from '$components-astro/ContactCta.astro';
+import CourseRow from '$components-astro/CourseRow.astro';
+import DimensionLine from '$components-astro/ui/DimensionLine.astro';
+import Heading from '$components-astro/ui/Heading.astro';
+import Section from '$components-astro/ui/Section.astro';
 import siteContentService from '$util/SiteContent.service';
 
 const courses = await siteContentService.courses();
 ---
 
 <BaseLayout
-  title="Fire Investigation Training | Ignition Intel"
-  description="Fire and arson investigation courses and training offered by Ignition Intel. Placeholder description: update before launch."
+  title="Fire Investigation Courses | Ignition Intel"
+  description="Fire and arson investigation courses built on NFPA 921 and NFPA 1033, for public and private investigators and for people learning the work."
 >
-  <main>
-    <h1>Courses.</h1>
-    <ul>
-      {courses.map((course) => (
-        <li>
-          <a href={`/courses/${course.id}`}>{course.data.title}</a>
-          <p>{course.data.description}</p>
-        </li>
-      ))}
-    </ul>
-  </main>
+  <Section>
+    <div class="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-16">
+      <Heading as="h1" size="lg">Courses</Heading>
+      <p class="max-w-xl text-lg leading-relaxed text-foreground/85">
+        Every course is built on NFPA 921 and works from real scenes. Any of them can come to your
+        agency.
+      </p>
+    </div>
+    <DimensionLine class="mt-10 lg:mt-14" />
+    <ol>
+      {
+        courses.map((course, index) => (
+          <li>
+            <CourseRow course={course} index={index} />
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+  <ContactCta
+    tone="muted"
+    heading="Training for an agency or a chapter?"
+    body="Send a note about the group: what they work on, how many people, and where. If the right course isn't on this list, say so."
+    label="Send a note"
+  />
 </BaseLayout>

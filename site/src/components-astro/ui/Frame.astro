@@ -1,0 +1,36 @@
+---
+/**
+ * Hairline box drawn as four separate edges with corner ticks, so it can be traced in on
+ * entry (see `SceneDrawing.service.ts`). Without JS, or with reduced motion, it is a plain
+ * hairline frame.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const edges = {
+  top: 'inset-x-0 top-0 h-px',
+  right: 'inset-y-0 right-0 w-px',
+  bottom: 'inset-x-0 bottom-0 h-px',
+  left: 'inset-y-0 left-0 w-px'
+};
+---
+
+<div data-frame class:list={['relative', className]}>
+  {
+    Object.entries(edges).map(([side, position]) => (
+      <span
+        aria-hidden="true"
+        data-edge={side}
+        class:list={['absolute bg-primary/50', position]}
+      />
+    ))
+  }
+  <span aria-hidden="true" class="absolute -top-1.5 -left-1.5 size-3 border-t border-l border-primary"
+  ></span>
+  <span
+    aria-hidden="true"
+    class="absolute -right-1.5 -bottom-1.5 size-3 border-r border-b border-primary"></span>
+  <slot />
+</div>

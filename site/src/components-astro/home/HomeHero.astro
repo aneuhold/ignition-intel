@@ -1,0 +1,78 @@
+---
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import Heading from '../ui/Heading.astro';
+import Label from '../ui/Label.astro';
+import LogoMark from '../ui/LogoMark.astro';
+
+/**
+ * Home hero: headline, supporting line, and the two calls to action beside the flame mark,
+ * which is measured and annotated the way the scene diagram below it is. The annotation SVG
+ * shares the mark's coordinates: the mark fills 0,0 to 188,500.
+ */
+interface Props {
+  title: string;
+  tagline?: string;
+}
+
+const { title, tagline } = Astro.props;
+/** Ticks up the measuring line beside the flame, a longer one every fifth. */
+const ticks = Array.from({ length: 21 }, (_, index) => ({
+  y: index * 25,
+  length: index % 5 === 0 ? 14 : 7
+}));
+---
+
+<section class="relative z-20 overflow-x-clip">
+  <Container
+    class="grid min-h-[calc(100svh-4.5rem)] content-center items-center gap-10 py-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16 lg:py-16"
+  >
+    <div class="order-2 flex flex-col gap-7 lg:order-1">
+      <Label>Fire and arson investigation training</Label>
+      <div data-hero-title>
+        <Heading as="h1" size="xl" class="max-w-[15ch]">{title}</Heading>
+      </div>
+      {tagline && <p class="max-w-xl text-lg leading-relaxed text-foreground/85 sm:text-xl">{tagline}</p>}
+      <div class="mt-2 flex flex-wrap gap-4">
+        <Button href="#courses">See the courses</Button>
+        <Button href="/contact" variant="secondary">Ask a question</Button>
+      </div>
+    </div>
+    <div class="order-1 flex justify-start lg:order-2 lg:justify-center">
+      <div data-intro-target class="relative h-28 sm:h-40 lg:h-[min(58svh,31rem)]">
+        <div data-flicker class="h-full">
+          <LogoMark id="hero-mark" class="h-full w-auto" />
+        </div>
+        <svg
+          data-hero-notes
+          aria-hidden="true"
+          viewBox="-150 -20 430 600"
+          class="absolute top-[-4%] left-[-79.8%] hidden h-[120%] w-[228.7%] max-w-none fill-none lg:block"
+          stroke-width="1.25"
+        >
+          <path class="stroke-primary/60" d="M112 0 H256 M150 500 H256"></path>
+          <path class="stroke-primary" d="M240 500 V0"></path>
+          {ticks.map(({ y, length }) => (
+            <path data-draw-fade class="stroke-primary/70" d={`M240 ${y} h${-length}`} />
+          ))}
+          <ellipse
+            class="stroke-accent"
+            stroke-width="1.75"
+            stroke-dasharray="6 4"
+            cx="94"
+            cy="484"
+            rx="58"
+            ry="22"></ellipse>
+          <path class="stroke-primary" d="M44 496 L10 545 H-6"></path>
+          <text
+            x="-14"
+            y="549"
+            text-anchor="end"
+            class="fill-foreground font-display text-[12px] font-bold tracking-[0.14em]"
+            >AREA OF ORIGIN</text
+          >
+        </svg>
+      </div>
+    </div>
+  </Container>
+</section>

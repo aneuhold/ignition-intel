@@ -2,14 +2,28 @@
   @component
   Contact form island. Posts name/email/message + a Turnstile token to the
   ignition-contact Worker. Includes a hidden honeypot the worker checks server-
-  side. All logic (Turnstile lifecycle, fetch, response interpretation) lives
-  in `ContactForm.service.ts`; this file owns state and markup.
+  side. Opened with `?course=<slug>` for one of `courses`, it starts with a
+  message about that course. All logic (Turnstile lifecycle, prefill, fetch,
+  response interpretation) lives in `ContactForm.service.ts`; this file owns
+  state and markup.
 -->
 <script lang="ts">
-  import contactFormService from './ContactForm.service';
+  import { onMount } from 'svelte';
+  import { buttonClasses } from '$components-astro/ui/buttonClasses';
+  import contactFormService, { type ContactFormCourse } from './ContactForm.service';
   import { contactFormConstants } from './contactFormConstants';
 
+  const fieldClasses =
+    'border border-foreground/45 bg-background px-3 py-2.5 text-lg text-foreground transition-colors duration-(--duration-snap) ease-soft focus:border-primary focus:outline-1 focus:outline-primary';
+
   type Status = 'idle' | 'submitting' | 'success' | 'error';
+
+  interface Props {
+    /** Courses a `?course=<slug>` link can pre-fill the form for. */
+    courses?: ContactFormCourse[];
+  }
+
+  const { courses = [] }: Props = $props();
 
   let name = $state('');
   let email = $state('');
@@ -20,6 +34,14 @@
   let errorMessage = $state('');
   let turnstileEl = $state<HTMLDivElement | null>(null);
   let widgetId: string | null = null;
+  let courseTitle = $state('');
+
+  onMount(() => {
+    const prefill = contactFormService.coursePrefill(window.location.search, courses);
+    if (!prefill) return;
+    courseTitle = prefill.courseTitle;
+    message = prefill.message;
+  });
 
   const canSubmit = $derived(
     status !== 'submitting' &&
@@ -102,18 +124,24 @@
 
 <div class="w-full" data-testid="contact-form">
   {#if status === 'success'}
-    <p
-      data-testid="contact-form-success"
-      class="rounded-md border border-foreground/10 bg-foreground/5 p-4 text-foreground"
-    >
+    <p data-testid="contact-form-success" class="border border-primary bg-background p-5 text-lg">
       {contactFormConstants.successMessage}
     </p>
   {:else}
     <form class="flex flex-col gap-5" onsubmit={handleSubmit} novalidate>
+      {#if courseTitle}
+        <p
+          data-testid="contact-form-course"
+          class="flex flex-col gap-1 border-l border-primary pl-4"
+        >
+          <span class="font-display text-xs font-bold tracking-[0.18em] text-primary uppercase">
+            {contactFormConstants.courseContextLabel}
+          </span>
+          <span class="font-display text-lg font-semibold">{courseTitle}</span>
+        </p>
+      {/if}
       <label class="flex flex-col gap-2">
-        <span class="font-display text-sm uppercase tracking-[0.18em] text-foreground/70">
-          Name
-        </span>
+        <span class="font-display text-sm font-semibold"> Name </span>
         <input
           data-testid="contact-form-name"
           type="text"
@@ -122,14 +150,12 @@
           maxlength={contactFormConstants.maxNameLength}
           autocomplete="name"
           bind:value={name}
-          class="rounded-md border border-foreground/15 bg-background px-3 py-2 text-foreground transition-colors duration-snap ease-soft focus:border-primary focus:outline-none"
+          class={fieldClasses}
         />
       </label>
 
       <label class="flex flex-col gap-2">
-        <span class="font-display text-sm uppercase tracking-[0.18em] text-foreground/70">
-          Email
-        </span>
+        <span class="font-display text-sm font-semibold"> Email </span>
         <input
           data-testid="contact-form-email"
           type="email"
@@ -138,14 +164,12 @@
           maxlength={contactFormConstants.maxEmailLength}
           autocomplete="email"
           bind:value={email}
-          class="rounded-md border border-foreground/15 bg-background px-3 py-2 text-foreground transition-colors duration-snap ease-soft focus:border-primary focus:outline-none"
+          class={fieldClasses}
         />
       </label>
 
       <label class="flex flex-col gap-2">
-        <span class="font-display text-sm uppercase tracking-[0.18em] text-foreground/70">
-          Message
-        </span>
+        <span class="font-display text-sm font-semibold"> Message </span>
         <textarea
           data-testid="contact-form-message"
           name="message"
@@ -153,8 +177,7 @@
           rows={contactFormConstants.textareaRows}
           maxlength={contactFormConstants.maxMessageLength}
           bind:value={message}
-          class="rounded-md border border-foreground/15 bg-background px-3 py-2 text-foreground transition-colors duration-snap ease-soft focus:border-primary focus:outline-none"
-        ></textarea>
+          class={fieldClasses}></textarea>
       </label>
 
       <!-- Honeypot: hidden from real users (visually + AT), bots tend to fill it. -->
@@ -172,7 +195,7 @@
       <div bind:this={turnstileEl} data-testid="contact-form-turnstile"></div>
 
       {#if status === 'error'}
-        <p data-testid="contact-form-error" role="alert" class="text-sm text-red-600">
+        <p data-testid="contact-form-error" role="alert" class="border-l-4 border-accent pl-4">
           {errorMessage}
         </p>
       {/if}
@@ -181,7 +204,7 @@
         data-testid="contact-form-submit"
         type="submit"
         disabled={!canSubmit}
-        class="inline-flex items-center justify-center self-start rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground transition-colors duration-snap ease-soft hover:bg-primary/90 disabled:opacity-50"
+        class="{buttonClasses.primary} self-start disabled:bg-primary/60 disabled:hover:bg-primary/60"
       >
         {status === 'submitting'
           ? contactFormConstants.submitBusyLabel

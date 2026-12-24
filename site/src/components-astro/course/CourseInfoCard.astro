@@ -1,0 +1,24 @@
+---
+import Button from '../ui/Button.astro';
+import Heading from '../ui/Heading.astro';
+import PaperCard from '../ui/PaperCard.astro';
+
+/** Notebook page with the "get more info about this course" call to action. */
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<aside aria-labelledby="course-info-heading">
+  <PaperCard class="py-7 pr-6">
+    <Heading id="course-info-heading" size="sm" class="text-2xl leading-7">
+      Get more info about this course
+    </Heading>
+    <p class="mt-7 leading-7">
+      Dates, location, cost, or bringing it to an agency: send a note and ask.
+    </p>
+    <Button href={href} variant="ink" class="mt-7 w-full">Ask about it</Button>
+  </PaperCard>
+</aside>

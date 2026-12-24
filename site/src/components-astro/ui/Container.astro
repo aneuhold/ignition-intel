@@ -1,0 +1,16 @@
+---
+/**
+ * Horizontal page container: centered, max width, side padding. Every section's content
+ * sits inside one so edges line up down the page. `wide` is for media that fills the screen.
+ */
+interface Props {
+  wide?: boolean;
+  class?: string;
+}
+
+const { wide = false, class: className } = Astro.props;
+---
+
+<div class:list={['mx-auto w-full px-5 sm:px-8', wide ? 'max-w-[112rem]' : 'max-w-7xl', className]}>
+  <slot />
+</div>

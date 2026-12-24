@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import siteContentService from '$util/SiteContent.service';
+
+/**
+ * A course as one row of a list: number, title, and description over a hairline that draws in.
+ * On hover and focus a rust glow rises through the row, the number turns gold, and the arrow
+ * moves.
+ */
+interface Props {
+  course: CollectionEntry<'courses'>;
+  /** The course's 0-based position in display order. */
+  index: number;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { course, index, headingLevel: Title = 'h2' } = Astro.props;
+---
+
+<a
+  href={`/courses/${course.id}`}
+  class="group relative grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-2 overflow-hidden px-2 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-4 lg:grid-cols-[3.5rem_5fr_6fr_2rem] lg:items-center lg:gap-x-8"
+>
+  <span
+    aria-hidden="true"
+    class="absolute inset-0 origin-bottom scale-y-0 bg-linear-to-t from-accent/30 to-accent/0 transition-transform duration-(--duration-glide) ease-soft group-hover:scale-y-100 group-focus-visible:scale-y-100"
+  ></span>
+  <span
+    class="relative font-display text-2xl leading-7 font-semibold text-foreground/75 tabular-nums transition-colors duration-(--duration-glide) ease-soft group-hover:text-primary group-focus-visible:text-primary"
+  >
+    {siteContentService.courseNumber(index)}
+  </span>
+  <Title class="relative font-display text-xl leading-snug font-semibold text-balance">
+    {course.data.title}
+  </Title>
+  <p class="relative col-start-2 leading-relaxed text-foreground/80 lg:col-start-3">
+    {course.data.description}
+  </p>
+  <span
+    aria-hidden="true"
+    class="relative hidden font-display text-xl text-primary transition-transform duration-(--duration-snap) ease-soft group-hover:translate-x-1.5 lg:block"
+    >&rarr;</span
+  >
+  <span
+    aria-hidden="true"
+    data-leader="left"
+    class="absolute inset-x-0 bottom-0 h-px bg-foreground/25"></span>
+</a>

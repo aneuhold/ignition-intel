@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import ScenePhoto from './ScenePhoto.astro';
+import { globalConstants } from '$util/globalConstants';
+import markdownBlocksService from '$util/MarkdownBlocks.service';
+
+/**
+ * Free-form markdown from a CMS field. Text is set in Lora with square gold list markers, and
+ * standalone images get the site's measuring outline. `size` is `lg` for full-width sections
+ * and `base` for compact blocks. With `columns`, long lists run in two columns on wide screens.
+ */
+interface Props {
+  source: string;
+  size?: 'lg' | 'base';
+  columns?: boolean;
+  class?: string;
+}
+
+const { source, size = 'lg', columns = false, class: className } = Astro.props;
+const blocks = await markdownBlocksService.parse(source);
+/** Images in the site's own bucket are optimized at build time; others are linked as they are. */
+const isManaged = (src: string): boolean => src.startsWith(`${globalConstants.mediaHost}/`);
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-6 leading-relaxed text-pretty text-foreground/85',
+    size === 'lg' ? 'text-lg' : 'text-base',
+    '[&_a]:text-primary [&_a]:underline [&_a]:decoration-primary/50 [&_a]:underline-offset-4 [&_a:hover]:decoration-primary [&_strong]:font-semibold [&_strong]:text-foreground',
+    '[&_:is(h1,h2,h3,h4)]:mt-4 [&_:is(h1,h2,h3,h4)]:font-display [&_:is(h1,h2,h3,h4)]:text-xl [&_:is(h1,h2,h3,h4)]:leading-snug [&_:is(h1,h2,h3,h4)]:font-semibold [&_:is(h1,h2,h3,h4)]:text-foreground [&_:is(h1,h2,h3,h4):first-child]:mt-0',
+    '[&_li]:relative [&_li]:break-inside-avoid [&_li]:pl-6 [&_ul_li]:before:absolute [&_ul_li]:before:top-[0.62em] [&_ul_li]:before:left-0 [&_ul_li]:before:size-1.5 [&_ul_li]:before:bg-primary',
+    '[&_ol]:list-none [&_ol]:[counter-reset:item] [&_ol>li]:pl-9 [&_ol>li]:[counter-increment:item] [&_ol>li]:before:absolute [&_ol>li]:before:left-0 [&_ol>li]:before:font-display [&_ol>li]:before:font-bold [&_ol>li]:before:text-primary [&_ol>li]:before:content-[counter(item)]',
+    size === 'lg' ? '[&_li+li]:mt-3' : '[&_li+li]:mt-2',
+    '[&_blockquote]:border-l [&_blockquote]:border-primary [&_blockquote]:pl-6 [&_blockquote]:italic',
+    '[&_table]:w-full [&_table]:border-collapse [&_table]:text-base [&_td]:border-b [&_td]:border-foreground/15 [&_td]:py-3 [&_td]:pr-4 [&_td]:align-top [&_th]:border-b [&_th]:border-primary/60 [&_th]:py-3 [&_th]:pr-4 [&_th]:text-left [&_th]:font-display [&_th]:text-sm',
+    className
+  ]}
+>
+  {
+    blocks.map((block) =>
+      block.kind === 'html' ? (
+        <div
+          class:list={[
+            'flex flex-col gap-5 *:max-w-[65ch]',
+            columns &&
+              'lg:[&>:is(ol,ul)]:max-w-none lg:[&>:is(ol,ul)]:columns-2 lg:[&>:is(ol,ul)]:gap-x-16'
+          ]}
+          set:html={block.html}
+        />
+      ) : (
+        <ScenePhoto caption={block.caption} class="my-2 max-w-3xl">
+          {isManaged(block.src) ? (
+            <Image src={block.src} alt={block.alt} inferSize class="h-auto w-full" />
+          ) : (
+            <img src={block.src} alt={block.alt} loading="lazy" class="h-auto w-full" />
+          )}
+        </ScenePhoto>
+      )
+    )
+  }
+</div>

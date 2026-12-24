@@ -1,0 +1,31 @@
+---
+import Container from './Container.astro';
+
+/**
+ * Full-width band with the site's vertical rhythm over the survey grid. `tone` picks one of
+ * the two surface tones. The `backdrop` slot sits behind the content.
+ */
+interface Props {
+  id?: string;
+  tone?: 'base' | 'muted';
+  labelledby?: string;
+  class?: string;
+}
+
+const { id, tone = 'base', labelledby, class: className } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={labelledby}
+  class:list={[
+    'relative isolate overflow-x-clip bg-grid py-16 lg:py-24',
+    tone === 'muted' ? 'bg-muted' : 'bg-background',
+    className
+  ]}
+>
+  <slot name="backdrop" />
+  <Container>
+    <slot />
+  </Container>
+</section>
